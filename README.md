@@ -6,6 +6,10 @@ A small data-quality service: validate an orders CSV against a versioned contrac
 
 [Source repository](https://github.com/SopX08/rowguard) · [Owner-private working demo](https://rowguard-sopx08.nimbleskink69.chatgpt.site)
 
+## Screenshots and next increment
+
+Authentic dashboard and architecture screenshots, verification notes and the next contract milestone are in [project issue #1](https://github.com/SopX08/rowguard/issues/1).
+
 ## What works
 
 - Strict, bounded CSV parsing: UTF-8/BOM, quoted commas, escaped quotes, CRLF and multiline fields.
@@ -36,7 +40,7 @@ npm run build
 npm run validate
 ```
 
-The test suite has **25 passing tests**, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. GitHub Actions runs the same checks; remote CI status must be checked after pushing. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
+The test suite has **25 passing tests**, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. [GitHub Actions run #1](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed the same checks on implementation commit `33df252`. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
 
 ### Container option
 
