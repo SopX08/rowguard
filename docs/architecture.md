@@ -13,7 +13,7 @@ flowchart LR
 
 `src/quality.mjs` has no database or browser dependencies. It parses the file and reports record-level contract failures deterministically. `src/api.mjs` handles request bounds, errors, same-origin writes and idempotency. `src/store.mjs` owns SQL. `src/sqlite.mjs` implements the D1-style statement surface using actual local SQLite. `src/server.mjs` adapts Node HTTP requests; `scripts/build.mjs` creates a single Worker module from the shared source and embeds the UI.
 
-The explicit contract is intentionally narrow. Adding configurable schemas should introduce versioned, validated contract definitions and tests rather than arbitrary SQL or executable rules.
+The explicit contract is intentionally narrow. The catalog now contains orders-v1 and inventory-v1. API requests select only these explicit versions; omission still means orders-v1. Metadata and field rules are served to the dashboard. Future schemas need versioned, validated definitions and tests rather than arbitrary SQL or executable rules.
 
 ## Atomicity and retry semantics
 
@@ -32,6 +32,6 @@ History queries select summary columns rather than report JSON. Pagination uses 
 - No external pipeline, queue, downstream ingestion, anomaly model or predictive accuracy claim.
 - No tenant boundary inside the app. The hosted demo relies on owner-private platform access; local development binds loopback. Same-origin checks do not replace authentication.
 - No deletion/retention or operator monitoring yet. No production availability or throughput claim.
-- Only one schema migration exists. Append migrations for future changes; never edit an applied migration.
+- Two append-only SQL migrations exist. The second adds contract insert/update guards; local startup adopts the original schema and records ordered migrations transactionally. Future contract catalog additions must also update the SQL guard through a new migration. Never edit an applied migration.
 - SQLite uses WAL and a bounded busy timeout locally; a production service must plan contention, quotas and concurrency for its actual storage provider.
 - Node SQLite and D1 use separate databases. The adapter shares query semantics but must not be mistaken for a full D1 emulator.

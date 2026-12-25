@@ -1,4 +1,4 @@
-import {CONTRACT,InputError,inspectCSV,SAMPLE_CSV} from './quality.mjs';
+import {CONTRACT,CONTRACTS,InputError,inspectCSV,getContract,contractDetails} from './quality.mjs';
 import {createStore} from './store.mjs';
 export const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 async function readBody(request){
@@ -13,7 +13,8 @@ export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>
   try{
     const url=new URL(request.url),path=url.pathname;
     if(path==='/api/health'&&request.method==='GET')return json({ok:true,contract:CONTRACT.version});
-    if(path==='/api/contract'&&request.method==='GET')return json({...CONTRACT,sample:SAMPLE_CSV});
+    if(path==='/api/contracts'&&request.method==='GET')return json({defaultContract:CONTRACT.version,contracts:CONTRACTS});
+    if(path==='/api/contract'&&request.method==='GET')return json(contractDetails(url.searchParams.get('version')??undefined));
     if(!db)throw new Error('Database is not configured.');
     const store=createStore(db);
     if(path==='/api/runs'&&request.method==='GET'){
@@ -30,8 +31,9 @@ export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>
       const {csv,filename,idempotencyKey:key}=body;
       if(typeof filename!=='string'||!filename.trim()||filename.length>120||/[\x00-\x1f]/.test(filename))throw new InputError('Use a filename of 1–120 characters without control characters.',400);
       if(typeof key!=='string'||!/^[a-zA-Z0-9_-]{8,80}$/.test(key))throw new InputError('Use an idempotencyKey of 8–80 letters, digits, underscores or hyphens.',400);
-      const report=inspectCSV(csv);
-      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({csv,filename,contract:CONTRACT.version})))),v=>v.toString(16).padStart(2,'0')).join('');
+      const contract=getContract(body.contract);
+      const report=inspectCSV(csv,contract.version);
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({csv,filename,contract:contract.version})))),v=>v.toString(16).padStart(2,'0')).join('');
       const existing=await store.byKey(key);
       if(existing)return existing.request_hash===hash?json({run:await store.get(existing.run_id),replayed:true}):json({error:'This idempotency key already belongs to different content.'},409);
       try{return json({run:await store.insert({id:uuid(),key,hash,filename:filename.trim(),createdAt:now(),report}),replayed:false},201);}

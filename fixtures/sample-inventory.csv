@@ -1,0 +1,9 @@
+sku,warehouse,quantity,updated_at
+SKU-101,north,10,2026-12-25
+SKU-102,north,0,2026-12-25
+SKU-101,north,5,2026-12-25
+SKU-103,south,-2,2026-12-25
+SKU-104,central,4,2026-12-25
+SKU-105,west,3,2026-02-30
+SKU-101,south,6,2026-12-25
+SKU-106,east,1000000,2026-12-25

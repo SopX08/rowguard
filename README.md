@@ -13,11 +13,11 @@ Authentic dashboard and architecture screenshots, verification notes and the nex
 ## What works
 
 - Strict, bounded CSV parsing: UTF-8/BOM, quoted commas, escaped quotes, CRLF and multiline fields.
-- `orders-v1`: required fields, identifier format, within-upload uniqueness, real calendar dates, constrained decimal amounts and allowed statuses.
+- Explicit server-defined contracts: `orders-v1` keeps its original rules; `inventory-v1` checks SKU/warehouse uniqueness, whole-number stock counts, allowed warehouses and calendar dates. No arbitrary executable rules.
 - Server-side validation with explicit record/rule messages; an individual record with multiple issues counts once in the quality score.
 - SQL-backed run summaries and JSON reports, cursor-paginated history and aggregate workspace counts.
 - Idempotency keys with request fingerprints: safe replay returns the same saved result; conflicting reuse returns HTTP 409. A unique SQL constraint also protects concurrent retries.
-- A responsive dashboard, file/pasted-CSV input, rule filtering, report downloads and recent quality scores calculated from actual saved runs.
+- A responsive dashboard with a contract selector, file/pasted-CSV input, rule filtering, report downloads, per-run contract versions and scores calculated from actual saved runs.
 - Separate Node/SQLite and Worker/D1 runtime adapters sharing the same rule engine and API logic.
 
 This is a portfolio-scale contract checker, not a production ingestion platform, statistical drift detector or guarantee that data is correct. It does not send valid orders to another system.
@@ -40,7 +40,7 @@ npm run build
 npm run validate
 ```
 
-The test suite has **25 passing tests**, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. [GitHub Actions run #1](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed the same checks on implementation commit `33df252`. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
+The test suite has **42 passing tests**, including 17 contract-selection and legacy-upgrade regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
 
 ### Container option
 
@@ -62,20 +62,23 @@ curl http://127.0.0.1:4173/api/runs \
 | Method | Endpoint | Behavior |
 | --- | --- | --- |
 | GET | `/api/health` | Liveness and contract version |
-| GET | `/api/contract` | Limits and synthetic sample CSV |
+| GET | `/api/contracts` | Explicit catalog with field rules and default contract |
+| GET | `/api/contract?version=inventory-v1` | Selected contract and sample; omitting version preserves orders-v1 |
 | POST | `/api/runs` | Validate and atomically save a report; 201 new, 200 replay, 409 conflicting key |
 | GET | `/api/runs?limit=20&before=123` | Summary history, cursor and SQL aggregate counts |
 | GET | `/api/runs/:id` | Full saved report or 404 |
 
-POST fields: `csv`, `filename`, `idempotencyKey` (8–80 letters/digits/underscores/hyphens). A key applies to the exact CSV, filename and contract version. Different keys intentionally create separate inspections. Reuse the same key on a failed request whose write outcome is uncertain.
+POST fields: `csv`, `filename`, optional `contract` (`orders-v1` by default, or `inventory-v1`), `idempotencyKey` (8–80 letters/digits/underscores/hyphens). A key applies to the exact CSV, filename and resolved contract version. Omitted and explicit `orders-v1` produce the same fingerprint, including for v0.1 stored retries. A valid payload for another contract with an existing key returns 409. Unknown contracts are rejected before writes. Different keys intentionally create separate inspections. Reuse the same key on a failed request whose write outcome is uncertain.
 
-Limits: 1,000 data records, 120,000 UTF-8 CSV bytes, 4,096 characters per field and 160,000 bytes per JSON request. Column order may vary; header names are case/whitespace-normalized and must contain exactly `order_id, ordered_at, amount, status`. Allowed statuses are case-sensitive. Amounts are plain non-negative decimals up to 1,000,000 with at most two decimals. Each upload is an independent snapshot: order IDs are not compared across uploads.
+Limits: 1,000 data records, 120,000 UTF-8 CSV bytes, 4,096 characters per field and 160,000 bytes per JSON request. Column order may vary; header names are case/whitespace-normalized and must match the selected contract exactly. Orders headers: `order_id, ordered_at, amount, status`. Inventory headers: `sku, warehouse, quantity, updated_at`. Allowed statuses are case-sensitive. Amounts are plain non-negative decimals up to 1,000,000 with at most two decimals. Each upload is an independent snapshot: order IDs are not compared across uploads.
 
-Record numbers count the header as record 1 and quoted multiline content as one logical record. Score is the percentage of records without any issues, rounded to the nearest integer. The sample has 12 records, four flagged records and a score of 67%.
+Record numbers count the header as record 1 and quoted multiline content as one logical record. Score is the percentage of records without any issues, rounded to the nearest integer. The orders sample has 12 records, four flagged records and a score of 67%. The inventory sample has eight records, four flagged records and a score of 50%. These are synthetic fixture results, not measured production accuracy.
+
+Inventory quantities are whole numbers from 0 to 1,000,000 (zero stock is valid). Warehouses are `north`, `south`, `east`, `west`, case-sensitive. A SKU may appear in different warehouses; duplicate SKU/warehouse pairs are flagged. `updated_at` must be a real YYYY-MM-DD date. Use `fixtures/sample-inventory.csv` or choose Inventory v1 then Run sample dataset.
 
 ## Deployment and privacy
 
-`npm run build` embeds the UI and shared server modules into `dist/server/index.js` and copies the Sites manifest and schema migrations. Sites provisions the `DB` D1 binding and applies migrations before deploying. Local SQLite and hosted D1 are separate databases. No tables are created in request handlers.
+`npm run build` embeds the UI and shared server modules into `dist/server/index.js` and copies the Sites manifest and schema migrations. Sites provisions the `DB` D1 binding and applies migrations before deploying. Local SQLite and hosted D1 are separate databases. No tables are created in request handlers. Local startup applies ordered SQL migrations transactionally using `_rowguard_migrations`. Original v0.1 databases are adopted without recreating runs. `0001_contract_guard.sql` adds insert/update triggers for the two registered contracts; it does not rewrite reports or fingerprints. Future contract additions require another append-only migration alongside the application catalog. Never edit an applied migration.
 
 The deployed Worker/D1 demo was verified in the browser: the sample report saved correctly and remained in history after reload. The hosted demo is owner-private by default. That sign-in boundary is provided by the hosting platform; the app does not implement independent multi-user authentication or per-user authorization. Do not expose the raw API publicly as a production service. A production version needs tenant isolation, authentication, rate limits, retention controls, monitoring and a reviewed migration process.
 
@@ -88,3 +91,9 @@ See [architecture and tradeoffs](docs/architecture.md), [hands-on interview walk
 ## AI and authorship disclosure
 
 OpenAI ChatGPT/Codex generated the implementation, UI, documentation and tests and performed verification on Sophia Xu's behalf in December 2026. Sophia requested the project and its career direction. This does **not** claim that she personally wrote or tested the code. Any resume/interview account should accurately describe AI assistance and only claim design, implementation, testing or maintenance work she actually performs. The examples are synthetic; no third-party project or customer dataset was reused.
+
+## v0.2 verification and interview notes
+
+The December 25 cloud run verified both samples through the dashboard, inventory schema mismatch feedback without a new history row, a corrected two-record inventory upload, integer-rule filtering, JSON download, mixed-contract history after reload and reopening an inventory report while Orders v1 was selected. Node tests also upgraded a synthetic v0.1 disk database without changing its original row or stored fingerprint. Hosted D1 migration/release verification is separate from these local results.
+
+See [the versioning walkthrough](docs/contract-versioning.md). Implementation, migration, tests and browser verification were performed by ChatGPT/Codex on Sophia's behalf.

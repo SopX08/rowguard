@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {inspectCSV,getContract,CONTRACTS,SAMPLE_CSV,INVENTORY_SAMPLE_CSV} from '../src/quality.mjs';
+import {openDatabase} from '../src/sqlite.mjs';
+import {api} from '../src/api.mjs';
+const header='sku,warehouse,quantity,updated_at\n';
+const inventory=header+'SKU-A,north,0,2028-02-29\nSKU-A,south,1000000,2026-12-25';
+const post=body=>new Request('http://localhost/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+const payload=(contract='inventory-v1',idempotencyKey='inventory-key-001',csv=inventory)=>({csv,filename:'inventory.csv',contract,idempotencyKey});
+const read=path=>new Request('http://localhost'+path);
+const withDb=fn=>async()=>{const db=openDatabase();try{await fn(db);}finally{db.close();}};
+test('orders-v1 omitted and explicit selection produce identical reports',()=>assert.deepEqual(inspectCSV(SAMPLE_CSV),inspectCSV(SAMPLE_CSV,'orders-v1')));
+test('only the two explicit immutable contracts are selectable',()=>{assert.deepEqual(CONTRACTS.map(c=>c.version),['orders-v1','inventory-v1']);for(const v of ['orders-v2','toString','__proto__',null,{},1])assert.throws(()=>getContract(v),/Unknown contract/);assert.ok(Object.isFrozen(getContract().fields));});
+test('inventory accepts zero and inclusive cap, with one SKU in different warehouses',()=>{const r=inspectCSV(inventory,'inventory-v1');assert.equal(r.score,100);assert.equal(r.contract,'inventory-v1');assert.equal(r.totalRecords,2);});
+test('inventory sample has four distinct flagged records and exact rules',()=>{const r=inspectCSV(INVENTORY_SAMPLE_CSV,'inventory-v1');assert.equal(r.totalRecords,8);assert.equal(r.invalidRecords,4);assert.equal(r.score,50);assert.equal(r.issueCount,4);assert.deepEqual(new Set(r.rules.map(i=>i.rule)),new Set(['unique','integer','enum','calendar_date']));});
+test('inventory duplicate key is the SKU and warehouse pair',()=>{const r=inspectCSV(header+'A,north,1,2026-12-25\nA,north,2,2026-12-25\nA,south,3,2026-12-25','inventory-v1');assert.equal(r.invalidRecords,1);assert.deepEqual(r.issues.map(i=>[i.record,i.rule]),[[3,'unique']]);});
+test('inventory rejects fractional, signed, exponential, padded and excessive quantities',()=>{for(const q of ['-1','+1','1.1','1e2','01','1000001','Infinity','NaN'])assert.equal(inspectCSV(header+'A,north,'+q+',2026-12-25','inventory-v1').invalidRecords,1,q);});
+test('inventory normalizes reordered headers but keeps warehouse values case-sensitive',()=>{assert.equal(inspectCSV(' UPDATED_AT ,QUANTITY,WAREHOUSE,SKU\n2026-12-25,1,north,A','inventory-v1').score,100);assert.equal(inspectCSV(header+'A,NORTH,1,2026-12-25','inventory-v1').issues[0].rule,'enum');});
+test('inventory enforces required fields and counts multiple issues once per record',()=>{const r=inspectCSV(header+',,,','inventory-v1');assert.equal(r.invalidRecords,1);assert.equal(r.issueCount,4);const bad=inspectCSV(header+'bad sku,unknown,-1,2026-02-30','inventory-v1');assert.equal(bad.invalidRecords,1);assert.equal(bad.issueCount,4);});
+test('inventory rejects wrong schemas and does not retain raw values',()=>{assert.throws(()=>inspectCSV(SAMPLE_CSV,'inventory-v1'),/sku/);assert.throws(()=>inspectCSV(INVENTORY_SAMPLE_CSV,'orders-v1'),/order_id/);const saved=JSON.stringify(inspectCSV(header+'SECRET_SKU,secret-warehouse,secret-quantity,secret-date','inventory-v1'));for(const v of ['SECRET_SKU','secret-warehouse','secret-quantity','secret-date'])assert.ok(!saved.includes(v));});
+test('catalog and versioned details are available without a database; unknown versions fail',async()=>{const c=await (await api(read('/api/contracts'))).json();assert.deepEqual(c.contracts.map(x=>x.version),['orders-v1','inventory-v1']);assert.equal(c.defaultContract,'orders-v1');const d=await (await api(read('/api/contract?version=inventory-v1'))).json();assert.equal(d.sample,INVENTORY_SAMPLE_CSV);assert.equal(d.fields[0],'sku');assert.ok(d.fieldRules.quantity.includes('Whole number'));assert.equal((await api(read('/api/contract?version=nope'))).status,400);});
+test('inventory selection persists in SQL, full report and paginated summaries',withDb(async db=>{const r=await api(post(payload()),db);assert.equal(r.status,201);const {run}=await r.json();assert.equal(run.contract,'inventory-v1');const stored=db.raw.prepare('SELECT contract,report_json FROM runs').get();assert.equal(stored.contract,'inventory-v1');assert.equal(JSON.parse(stored.report_json).contract,'inventory-v1');const detail=await (await api(read('/api/runs/'+run.id),db)).json();assert.equal(detail.contract,'inventory-v1');const list=await (await api(read('/api/runs'),db)).json();assert.equal(list.runs[0].contract,'inventory-v1');assert.equal(list.stats.runs,1);}));
+test('unknown POST contracts are rejected before any write',withDb(async db=>{for(const contract of ['nope','__proto__',null,{}])assert.equal((await api(post(payload(contract)),db)).status,400);assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM runs').get().n,0);}));
+test('same-key inventory replay is safe; different valid contract payload conflicts',withDb(async db=>{const {run}=await (await api(post(payload()),db)).json();const r=await api(post(payload()),db);assert.equal(r.status,200);assert.equal((await r.json()).run.id,run.id);const conflict=await api(post(payload('orders-v1','inventory-key-001',SAMPLE_CSV)),db);assert.equal(conflict.status,409);assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM runs').get().n,1);}));
+test('implicit and explicit orders-v1 retries use the same fingerprint',withDb(async db=>{const original={csv:SAMPLE_CSV,filename:'orders.csv',idempotencyKey:'legacy-default-001'};const first=await (await api(post(original),db)).json();const again=await api(post({...original,contract:'orders-v1'}),db);assert.equal(again.status,200);assert.equal((await again.json()).run.id,first.run.id);}));
+test('concurrent inventory retries produce a single result and history row',withDb(async db=>{const responses=await Promise.all(Array.from({length:8},()=>api(post(payload()),db)));assert.equal(responses.filter(x=>x.status===201).length,1);const ids=await Promise.all(responses.map(async r=>(await r.json()).run.id));assert.equal(new Set(ids).size,1);assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM runs').get().n,1);}));
+test('append-only migration adopts v0.1 rows and replays the original fingerprint after reopening',async()=>{
+  const dir=mkdtempSync(join(tmpdir(),'rowguard-upgrade-')),file=join(dir,'old.sqlite');let db;
+  try{
+    const original=new DatabaseSync(file);original.exec(readFileSync(new URL('../drizzle/0000_runs.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',''));
+    const csv='order_id,ordered_at,amount,status\nOLD,2026-12-24,9.99,paid',filename='legacy.csv',key='legacy-key-001',report=inspectCSV(csv);
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({csv,filename,contract:'orders-v1'})));
+    const hash=Buffer.from(digest).toString('hex');
+    original.prepare('INSERT INTO runs (run_id,idempotency_key,request_hash,filename,contract,created_at,total_records,invalid_records,issue_count,score,outcome,report_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run('old-run',key,hash,filename,'orders-v1','2026-12-24T20:00:00Z',1,0,0,100,'passed',JSON.stringify(report));
+    const before=original.prepare('SELECT * FROM runs').get();original.close();
+    db=openDatabase(file);assert.deepEqual(db.raw.prepare('SELECT * FROM runs').get(),before);
+    const replay=await api(post({csv,filename,idempotencyKey:key}),db);assert.equal(replay.status,200);assert.equal((await replay.json()).run.id,'old-run');
+    assert.equal((await api(post(payload()),db)).status,201);
+    db.close();db=undefined;db=openDatabase(file);
+    assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM _rowguard_migrations').get().n,2);
+    assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM runs').get().n,2);
+    assert.equal(db.raw.prepare('SELECT request_hash FROM runs WHERE run_id = ?').get('old-run').request_hash,hash);
+  }finally{db?.close();rmSync(dir,{recursive:true,force:true});}
+});
+test('SQL triggers reject unsupported contract inserts and updates without corrupting saved reports',withDb(async db=>{
+  await api(post(payload()),db);
+  assert.throws(()=>db.raw.prepare("UPDATE runs SET contract = 'unregistered-v1'").run(),/Unsupported data contract/);
+  assert.throws(()=>db.raw.exec("INSERT INTO runs (run_id,idempotency_key,request_hash,filename,contract,created_at,total_records,invalid_records,issue_count,score,outcome,report_json) SELECT 'bad-run','bad-key-001',request_hash,filename,'unregistered-v1',created_at,total_records,invalid_records,issue_count,score,outcome,report_json FROM runs LIMIT 1"),/Unsupported data contract/);
+  assert.equal(db.raw.prepare('SELECT contract FROM runs').get().contract,'inventory-v1');
+  assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM runs').get().n,1);
+}));

@@ -2,3 +2,5 @@
 
 /* Keep working data and controls readable at ordinary zoom. */
 .lede,.prose p{font-size:16px}.primary,.secondary,.text-button,label:not(.secondary),input[type=text],textarea,select,.history-button{font-size:14px}.nav{font-size:14px}table,.issues-table td:last-child{font-size:14px}.issues-table td:nth-child(2){font-size:14px}.filter-label,.filter-label select{font-size:14px!important}.privacy,.chart-caption,.report-note{font-size:12px}
+
+#contract-select{width:100%;margin-bottom:4px}.upload .drop-zone{margin-top:18px}
