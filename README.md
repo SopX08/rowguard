@@ -8,7 +8,15 @@ A small data-quality service: validate an orders CSV against a versioned contrac
 
 ## Screenshots and next increment
 
-Authentic dashboard and architecture screenshots, verification notes and the next contract milestone are in [project issue #1](https://github.com/SopX08/rowguard/issues/1).
+The second-contract milestone is complete in [project issue #1](https://github.com/SopX08/rowguard/issues/1). These authentic v0.2 cloud-browser screenshots use synthetic fixtures:
+
+![Inventory sample with four explicit rule failures](docs/screenshots/inventory-v02.jpg)
+
+![Persisted inventory report reopened while Orders v1 is selected](docs/screenshots/history-v02.jpg)
+
+[Versioning implementation](https://github.com/SopX08/rowguard/commit/782deabff9113430cc4f249838629f606ae09ae5) · [42-test CI run](https://github.com/SopX08/rowguard/actions/runs/51796950870)
+
+The screenshots document local Node/SQLite browser verification. The private Site deployment reports success; its v0.2 hosted runtime/D1 behavior could not be verified because the cloud browser requires ChatGPT sign-in.
 
 ## What works
 
