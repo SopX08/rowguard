@@ -1,0 +1,4135 @@
+{
+  "schemaVersion": 1,
+  "tool": "rowguard-local-benchmark",
+  "startedAt": "2026-12-26T14:07:46.875Z",
+  "finishedAt": "2026-12-26T14:07:55.284Z",
+  "config": {
+    "rows": [
+      10,
+      100,
+      1000
+    ],
+    "concurrency": [
+      1,
+      4
+    ],
+    "contracts": [
+      "orders-v1",
+      "inventory-v1"
+    ],
+    "repetitions": 3,
+    "requests": 12,
+    "warmups": 2,
+    "seed": 20261226,
+    "timeoutMs": 5000
+  },
+  "environment": {
+    "node": "v24.24.0",
+    "sqliteVersion": "3.54.1",
+    "temporaryFilesystemTypeHex": "0x1021994",
+    "platform": "linux",
+    "osRelease": "6.18.64",
+    "architecture": "x64",
+    "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpuCount": 9,
+    "availableParallelism": 9,
+    "hostReportedMemoryBytes": 10451402752,
+    "containerCpuMax": null,
+    "containerMemoryMax": null,
+    "baseGitCommit": "43676be8ebecba1a85077f743cf802f64a412ef7",
+    "workingTreeDirty": true,
+    "runtimeContentSha256": "3d668fdfbb133c878a46be667ae345246f9f876e188c8aa21281495999589aac",
+    "toolContentSha256": "1311c2744e8b7707360135a8728cf3d70e162ae2300eaee131beb2a3ab9ae7d4"
+  },
+  "method": {
+    "target": "Fresh local Node HTTP server and temporary SQLite database per trial",
+    "endpoint": "POST /api/runs",
+    "workload": "Valid deterministic synthetic CSV; new idempotency key for every request",
+    "latency": "Client monotonic time before fetch through full response consumption and semantic checks; all measured attempts",
+    "percentiles": "Nearest rank over pooled measured attempts, not averages of trial percentiles",
+    "throughput": "Successful measured requests / sum of measured trial wall seconds; excludes startup, migrations, fixture generation, warmup and final history verification",
+    "warmup": "concurrency × warmups requests per trial; excluded from latency and throughput",
+    "cleanup": "Child stopped and temporary database directory removed in finally",
+    "limitations": [
+      "Loopback HTTP without TLS; Node and SQLite only, not hosted Worker/D1",
+      "Shared cloud CPU and scheduler noise; no isolated hardware guarantee",
+      "Valid data only; no error-heavy payload, sustained-duration, disk-full or production-scale claim",
+      "Short closed-loop trials; concurrency is in-flight requests, not a fixed arrival rate",
+      "SQLite page cache and OS caches are not explicitly flushed; run order is fixed",
+      "Client and server share the same container; end-to-end throughput includes client overhead"
+    ]
+  },
+  "aggregates": [
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "concurrency": 1,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 261.0153529999999,
+      "p50Ms": 5.244269999999972,
+      "p95Ms": 17.578328,
+      "maxMs": 59.03245400000003,
+      "attemptsPerSecond": 137.92292133865402,
+      "successfulRequestsPerSecond": 137.92292133865402,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "concurrency": 4,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 77.61147899999992,
+      "p50Ms": 6.187575000000152,
+      "p95Ms": 19.935087000000067,
+      "maxMs": 20.39318900000012,
+      "attemptsPerSecond": 463.8489108035171,
+      "successfulRequestsPerSecond": 463.8489108035171,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "concurrency": 1,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 175.53676900000005,
+      "p50Ms": 3.958016999999927,
+      "p95Ms": 8.411940000000186,
+      "maxMs": 12.110575000000154,
+      "attemptsPerSecond": 205.085237725892,
+      "successfulRequestsPerSecond": 205.085237725892,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "concurrency": 4,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 113.23399100000006,
+      "p50Ms": 7.404198000000179,
+      "p95Ms": 32.23725600000034,
+      "maxMs": 36.09463199999982,
+      "attemptsPerSecond": 317.9257366279705,
+      "successfulRequestsPerSecond": 317.9257366279705,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "concurrency": 1,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 338.28057699999954,
+      "p50Ms": 8.039671999999882,
+      "p95Ms": 17.094026000000213,
+      "maxMs": 33.77593100000013,
+      "attemptsPerSecond": 106.42053504597176,
+      "successfulRequestsPerSecond": 106.42053504597176,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "concurrency": 4,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 244.20789400000103,
+      "p50Ms": 24.53423299999986,
+      "p95Ms": 35.94810999999936,
+      "maxMs": 36.24752200000057,
+      "attemptsPerSecond": 147.41538207605953,
+      "successfulRequestsPerSecond": 147.41538207605953,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "concurrency": 1,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 148.90040599999975,
+      "p50Ms": 3.665006000000176,
+      "p95Ms": 7.340787000000091,
+      "maxMs": 8.39996599999995,
+      "attemptsPerSecond": 241.77234278326992,
+      "successfulRequestsPerSecond": 241.77234278326992,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "concurrency": 4,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 52.81178000000091,
+      "p50Ms": 5.3281370000004245,
+      "p95Ms": 8.417712999999821,
+      "maxMs": 8.583828000000722,
+      "attemptsPerSecond": 681.666097980401,
+      "successfulRequestsPerSecond": 681.666097980401,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "concurrency": 1,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 145.28135099999963,
+      "p50Ms": 3.5794450000003053,
+      "p95Ms": 7.045871000000261,
+      "maxMs": 8.047298999999839,
+      "attemptsPerSecond": 247.79505251159242,
+      "successfulRequestsPerSecond": 247.79505251159242,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "concurrency": 4,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 132.9624359999989,
+      "p50Ms": 11.318623000000116,
+      "p95Ms": 29.27871799999957,
+      "maxMs": 30.308552999999847,
+      "attemptsPerSecond": 270.75316219387184,
+      "successfulRequestsPerSecond": 270.75316219387184,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "concurrency": 1,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 329.67778500000077,
+      "p50Ms": 8.268578000000161,
+      "p95Ms": 14.2990690000006,
+      "maxMs": 19.814674999999625,
+      "attemptsPerSecond": 109.19753055244507,
+      "successfulRequestsPerSecond": 109.19753055244507,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "concurrency": 4,
+      "repetitions": 3,
+      "attempts": 36,
+      "successes": 36,
+      "errors": 0,
+      "errorRate": 0,
+      "durationMs": 212.26432999999997,
+      "p50Ms": 21.757798999999068,
+      "p95Ms": 31.98930500000006,
+      "maxMs": 34.48702400000002,
+      "attemptsPerSecond": 169.5998569330985,
+      "successfulRequestsPerSecond": 169.5998569330985,
+      "statusCounts": {
+        "201": 36
+      },
+      "verified": true
+    }
+  ],
+  "trials": [
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "csvSha256": "91d47b287d9ec07fec94f6dbb1ed669b697042c714cb235cd1c77380dcea93fc",
+      "concurrency": 1,
+      "repetition": 1,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 91.30684599999998,
+        "p50Ms": 5.715802999999994,
+        "p95Ms": 17.578328,
+        "maxMs": 17.578328,
+        "attemptsPerSecond": 131.4249755160747,
+        "successfulRequestsPerSecond": 131.4249755160747,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 140,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 11.716633999999999,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.578328,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.963142000000005,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.244269999999972,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.725336999999968,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.652873,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.715802999999994,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.503741999999988,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.2950460000000135,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.188136000000043,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.4843629999999735,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.924357000000043,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "csvSha256": "91d47b287d9ec07fec94f6dbb1ed669b697042c714cb235cd1c77380dcea93fc",
+      "concurrency": 1,
+      "repetition": 2,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 68.05818,
+        "p50Ms": 5.302397999999926,
+        "p95Ms": 8.900847999999996,
+        "maxMs": 8.900847999999996,
+        "attemptsPerSecond": 176.31973114767396,
+        "successfulRequestsPerSecond": 176.31973114767396,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 140,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 3.5278879999999617,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.064868999999931,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.351042000000007,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.038219000000026,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.5422900000000936,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.551738999999998,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.953981999999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.900847999999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.302397999999926,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.117047999999954,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.710094000000026,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.919154000000049,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "csvSha256": "91d47b287d9ec07fec94f6dbb1ed669b697042c714cb235cd1c77380dcea93fc",
+      "concurrency": 1,
+      "repetition": 3,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 101.65032699999995,
+        "p50Ms": 3.029494999999997,
+        "p95Ms": 59.03245400000003,
+        "maxMs": 59.03245400000003,
+        "attemptsPerSecond": 118.05175993186924,
+        "successfulRequestsPerSecond": 118.05175993186924,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 140,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 3.817871000000082,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.11619200000007,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.1237280000000283,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.4066040000000157,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.029494999999997,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.157257999999956,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.0106160000000273,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.973190000000045,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.2832180000000335,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.483530999999971,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.132411999999931,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 59.03245400000003,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "csvSha256": "91d47b287d9ec07fec94f6dbb1ed669b697042c714cb235cd1c77380dcea93fc",
+      "concurrency": 4,
+      "repetition": 1,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 31.441785999999865,
+        "p50Ms": 5.428206999999929,
+        "p95Ms": 20.39318900000012,
+        "maxMs": 20.39318900000012,
+        "attemptsPerSecond": 381.6577086301666,
+        "successfulRequestsPerSecond": 381.6577086301666,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 200,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 18.989718999999923,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 19.935087000000067,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.39318900000012,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 18.149266000000125,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.738647000000128,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.213312999999971,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.308838000000151,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.428206999999929,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.732056999999941,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.045178999999962,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.2509900000000016,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.8564839999999094,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "csvSha256": "91d47b287d9ec07fec94f6dbb1ed669b697042c714cb235cd1c77380dcea93fc",
+      "concurrency": 4,
+      "repetition": 2,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 20.8093980000001,
+        "p50Ms": 6.187575000000152,
+        "p95Ms": 11.505925999999818,
+        "maxMs": 11.505925999999818,
+        "attemptsPerSecond": 576.6625252686282,
+        "successfulRequestsPerSecond": 576.6625252686282,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 200,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 8.090068000000201,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.380317000000105,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.665867999999818,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.505925999999818,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.406645000000026,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.187575000000152,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.187494999999899,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.322447999999895,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.291370000000143,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.345792999999958,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.6915950000000066,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.2365179999999327,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 10,
+      "csvBytes": 384,
+      "csvSha256": "91d47b287d9ec07fec94f6dbb1ed669b697042c714cb235cd1c77380dcea93fc",
+      "concurrency": 4,
+      "repetition": 3,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 25.36029499999995,
+        "p50Ms": 6.212563000000046,
+        "p95Ms": 9.603182999999945,
+        "maxMs": 9.603182999999945,
+        "attemptsPerSecond": 473.1806156040386,
+        "successfulRequestsPerSecond": 473.1806156040386,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 200,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 5.229287999999997,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.731506000000081,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.022175999999945,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.676873999999998,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.970466999999871,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.556741999999986,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.748666999999841,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.840881999999965,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.212563000000046,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.07721800000013,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.603182999999945,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.068910999999844,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "csvSha256": "5e686bdbfaf00c15b96b1824460ddbc919fe0549a9473bebfe98a657a374a100",
+      "concurrency": 1,
+      "repetition": 1,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 50.415434000000005,
+        "p50Ms": 3.70404399999984,
+        "p95Ms": 8.411940000000186,
+        "maxMs": 8.411940000000186,
+        "attemptsPerSecond": 238.02234847368365,
+        "successfulRequestsPerSecond": 238.02234847368365,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 1400,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 3.7735029999998915,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.411940000000186,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.183708000000024,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.70404399999984,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.123342000000093,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.02484800000002,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.7954019999999673,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.222758000000113,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.6376940000000104,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.8669189999998252,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.8343509999999696,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.741521000000148,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "csvSha256": "5e686bdbfaf00c15b96b1824460ddbc919fe0549a9473bebfe98a657a374a100",
+      "concurrency": 1,
+      "repetition": 2,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 69.26420099999996,
+        "p50Ms": 4.631003999999848,
+        "p95Ms": 12.110575000000154,
+        "maxMs": 12.110575000000154,
+        "attemptsPerSecond": 173.24967048995495,
+        "successfulRequestsPerSecond": 173.24967048995495,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 1400,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 7.881863000000067,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.189678999999842,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.9621740000000045,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.5356040000001485,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.094632999999931,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.631003999999848,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.110575000000154,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.9035650000000714,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.816504000000123,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.958016999999927,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.806810000000041,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.261761000000206,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "csvSha256": "5e686bdbfaf00c15b96b1824460ddbc919fe0549a9473bebfe98a657a374a100",
+      "concurrency": 1,
+      "repetition": 3,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 55.85713400000009,
+        "p50Ms": 3.636656999999559,
+        "p95Ms": 8.315327999999909,
+        "maxMs": 8.315327999999909,
+        "attemptsPerSecond": 214.83379365650916,
+        "successfulRequestsPerSecond": 214.83379365650916,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 1400,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 6.939646000000039,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.315327999999909,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.16399999999976,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.834692999999788,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.464621999999963,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.675572000000102,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.21961199999987,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.542550000000119,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.636656999999559,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.905627999999979,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.51747800000021,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.423200000000179,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "csvSha256": "5e686bdbfaf00c15b96b1824460ddbc919fe0549a9473bebfe98a657a374a100",
+      "concurrency": 4,
+      "repetition": 1,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 22.704298999999992,
+        "p50Ms": 6.627959999999803,
+        "p95Ms": 9.469300000000203,
+        "maxMs": 9.469300000000203,
+        "attemptsPerSecond": 528.5342656912686,
+        "successfulRequestsPerSecond": 528.5342656912686,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 2000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 8.015034000000014,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.90961500000003,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.296378999999888,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.469300000000203,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.479516000000331,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.0963879999999335,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.047793999999612,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.305784000000131,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.316059000000223,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.919890000000123,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.627959999999803,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.0817950000000565,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "csvSha256": "5e686bdbfaf00c15b96b1824460ddbc919fe0549a9473bebfe98a657a374a100",
+      "concurrency": 4,
+      "repetition": 2,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 20.58560899999975,
+        "p50Ms": 6.41743200000019,
+        "p95Ms": 9.38431300000002,
+        "maxMs": 9.38431300000002,
+        "attemptsPerSecond": 582.931503265225,
+        "successfulRequestsPerSecond": 582.931503265225,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 2000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 7.391126999999869,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.897261000000071,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.993466999999782,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.38431300000002,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.956500000000233,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.857731999999942,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.404198000000179,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.41743200000019,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.870566999999937,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.116235999999844,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.455419000000347,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.09383200000002,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 100,
+      "csvBytes": 3624,
+      "csvSha256": "5e686bdbfaf00c15b96b1824460ddbc919fe0549a9473bebfe98a657a374a100",
+      "concurrency": 4,
+      "repetition": 3,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 69.94408300000032,
+        "p50Ms": 21.263292999999976,
+        "p95Ms": 36.09463199999982,
+        "maxMs": 36.09463199999982,
+        "attemptsPerSecond": 171.5656204971612,
+        "successfulRequestsPerSecond": 171.5656204971612,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 2000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 17.334779999999682,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 21.263292999999976,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 24.090903999999682,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 26.445670000000064,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 15.420318999999836,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 13.629484000000048,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 32.23725600000034,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 36.09463199999982,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 31.765764000000217,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 30.264126999999917,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.22651500000029,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.7801299999996445,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "csvSha256": "fde3d872ca91a9c738c27ef44663aedbe5df4c6295d10ef5c610f529a683fe4a",
+      "concurrency": 1,
+      "repetition": 1,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 135.6577769999999,
+        "p50Ms": 8.766140000000178,
+        "p95Ms": 33.77593100000013,
+        "maxMs": 33.77593100000013,
+        "attemptsPerSecond": 88.45788472562107,
+        "successfulRequestsPerSecond": 88.45788472562107,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 14000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 16.5503649999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.818898999999874,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.919560999999703,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.300561000000016,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.068844999999783,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.865052999999989,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.039671999999882,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.894682999999986,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.766140000000178,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.294886000000133,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 33.77593100000013,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.243971000000329,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "csvSha256": "fde3d872ca91a9c738c27ef44663aedbe5df4c6295d10ef5c610f529a683fe4a",
+      "concurrency": 1,
+      "repetition": 2,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 116.92204099999981,
+        "p50Ms": 8.476462000000083,
+        "p95Ms": 17.094026000000213,
+        "maxMs": 17.094026000000213,
+        "attemptsPerSecond": 102.63248825771028,
+        "successfulRequestsPerSecond": 102.63248825771028,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 14000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 9.694160999999895,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.6054180000001,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.43458899999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 15.185703999999987,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.128615999999965,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.476462000000083,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.094026000000213,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.263715999999931,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.72375000000011,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.725897000000259,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.222728000000188,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.137901000000056,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "csvSha256": "fde3d872ca91a9c738c27ef44663aedbe5df4c6295d10ef5c610f529a683fe4a",
+      "concurrency": 1,
+      "repetition": 3,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 85.70075899999983,
+        "p50Ms": 7.159552000000076,
+        "p95Ms": 10.693719999999757,
+        "maxMs": 10.693719999999757,
+        "attemptsPerSecond": 140.02209712051703,
+        "successfulRequestsPerSecond": 140.02209712051703,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 14000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 9.61712499999976,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.971618999999919,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 10.693719999999757,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.511825000000044,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.522777000000133,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.418722999999773,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.656411999999818,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.937538000000131,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.159552000000076,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.0499369999997725,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.625636000000213,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.4579170000001795,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "csvSha256": "fde3d872ca91a9c738c27ef44663aedbe5df4c6295d10ef5c610f529a683fe4a",
+      "concurrency": 4,
+      "repetition": 1,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 60.020566000000144,
+        "p50Ms": 16.656695000000127,
+        "p95Ms": 24.89060100000006,
+        "maxMs": 24.89060100000006,
+        "attemptsPerSecond": 199.93147015641225,
+        "successfulRequestsPerSecond": 199.93147015641225,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 20000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 22.9575319999999,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 23.633872000000338,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 23.865152000000307,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 24.53423299999986,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.926630999999816,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.026492000000417,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 22.554161999999906,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 24.89060100000006,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 16.656695000000127,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 16.229599999999664,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.502911999999924,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.447307999999794,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "csvSha256": "fde3d872ca91a9c738c27ef44663aedbe5df4c6295d10ef5c610f529a683fe4a",
+      "concurrency": 4,
+      "repetition": 2,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 83.11705700000039,
+        "p50Ms": 23.31828600000017,
+        "p95Ms": 35.652810000000045,
+        "maxMs": 35.652810000000045,
+        "attemptsPerSecond": 144.37469796361947,
+        "successfulRequestsPerSecond": 144.37469796361947,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 20000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 32.23610000000008,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 34.251432999999906,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 34.697677999999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 35.652810000000045,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 18.92224699999997,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.842787000000044,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 35.0204590000003,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.77417400000013,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.72670300000027,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 23.31828600000017,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 24.94830299999967,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 13.028179999999793,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "orders-v1",
+      "rows": 1000,
+      "csvBytes": 37407,
+      "csvSha256": "fde3d872ca91a9c738c27ef44663aedbe5df4c6295d10ef5c610f529a683fe4a",
+      "concurrency": 4,
+      "repetition": 3,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 101.0702710000005,
+        "p50Ms": 30.037074000000757,
+        "p95Ms": 36.24752200000057,
+        "maxMs": 36.24752200000057,
+        "attemptsPerSecond": 118.72927500115182,
+        "successfulRequestsPerSecond": 118.72927500115182,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 20000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 30.037074000000757,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 32.606243999999606,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 34.809761000000435,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 35.94810999999936,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.355682000000343,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 28.43484400000034,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 29.91318599999977,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 29.801016999999774,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 36.24752200000057,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 25.401041999999507,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 31.278567999999723,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 34.35080800000014,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "csvSha256": "62fa3f446c0019139d9129929f2ad316cb18004f4c28ffae071a70c53003e28f",
+      "concurrency": 1,
+      "repetition": 1,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 38.32101899999998,
+        "p50Ms": 2.9623030000002473,
+        "p95Ms": 5.5932470000007015,
+        "maxMs": 5.5932470000007015,
+        "attemptsPerSecond": 313.1440737523187,
+        "successfulRequestsPerSecond": 313.1440737523187,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 140,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 3.1415849999993952,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.978678999999829,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.925438999999642,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.5932470000007015,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.402683000000252,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.620568000000276,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.5808880000004137,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.516910999999709,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.7406089999994947,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.71980799999983,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.9623030000002473,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.0722300000006726,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "csvSha256": "62fa3f446c0019139d9129929f2ad316cb18004f4c28ffae071a70c53003e28f",
+      "concurrency": 1,
+      "repetition": 2,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 52.626242999999704,
+        "p50Ms": 4.045259999999871,
+        "p95Ms": 6.227003999999397,
+        "maxMs": 6.227003999999397,
+        "attemptsPerSecond": 228.0231176677398,
+        "successfulRequestsPerSecond": 228.0231176677398,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 140,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 5.527121999999508,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.4273819999998523,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.665006000000176,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.17250200000035,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.556480999999621,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.2535680000000866,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.045259999999871,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.960602000000108,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.607358000000204,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.227003999999397,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.3686580000003232,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.7512550000001283,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "csvSha256": "62fa3f446c0019139d9129929f2ad316cb18004f4c28ffae071a70c53003e28f",
+      "concurrency": 1,
+      "repetition": 3,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 57.953144000000066,
+        "p50Ms": 4.1664019999998345,
+        "p95Ms": 8.39996599999995,
+        "maxMs": 8.39996599999995,
+        "attemptsPerSecond": 207.06383073884632,
+        "successfulRequestsPerSecond": 207.06383073884632,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 140,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 5.279182999999648,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.85086499999943,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.39996599999995,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.340787000000091,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.441428000000087,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.419713999999658,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.044673999999759,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.1664019999998345,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.652186000000256,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.7420210000000225,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.86482100000012,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.666886999999406,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "csvSha256": "62fa3f446c0019139d9129929f2ad316cb18004f4c28ffae071a70c53003e28f",
+      "concurrency": 4,
+      "repetition": 1,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 20.66348199999993,
+        "p50Ms": 6.345193000000108,
+        "p95Ms": 8.583828000000722,
+        "maxMs": 8.583828000000722,
+        "attemptsPerSecond": 580.7346506266485,
+        "successfulRequestsPerSecond": 580.7346506266485,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 200,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 5.767270000000281,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.345193000000108,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.9245270000001256,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.417712999999821,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.8094529999998485,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.844132000000172,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.583828000000722,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.133418000000347,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.588355999999294,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.569421000000148,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.230619999999362,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.605384999999842,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "csvSha256": "62fa3f446c0019139d9129929f2ad316cb18004f4c28ffae071a70c53003e28f",
+      "concurrency": 4,
+      "repetition": 2,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 17.650547000000188,
+        "p50Ms": 5.6273590000000695,
+        "p95Ms": 7.479385999999977,
+        "maxMs": 7.479385999999977,
+        "attemptsPerSecond": 679.865615496215,
+        "successfulRequestsPerSecond": 679.865615496215,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 200,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 5.3281370000004245,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.700850000000173,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.068295000000035,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.479385999999977,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.6273590000000695,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.074304000000666,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.246494999999413,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.068826000000627,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.759897999999339,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.407506999999896,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.353073999999651,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.4073960000005172,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 10,
+      "csvBytes": 400,
+      "csvSha256": "62fa3f446c0019139d9129929f2ad316cb18004f4c28ffae071a70c53003e28f",
+      "concurrency": 4,
+      "repetition": 3,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 14.49775100000079,
+        "p50Ms": 4.330034999999953,
+        "p95Ms": 6.477893000000222,
+        "maxMs": 6.477893000000222,
+        "attemptsPerSecond": 827.7145882833377,
+        "successfulRequestsPerSecond": 827.7145882833377,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 200,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 4.604863999999907,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.30575300000055,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.841222000000016,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.477893000000222,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.874851999999919,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.514254000000619,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.521132999999281,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.330034999999953,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.84987000000001,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.460135999999693,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.451021999999284,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.20808500000021,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "csvSha256": "3d9186c7f3070dce618688e32e54b88d917d5c96843e49493524cef5697d5aab",
+      "concurrency": 1,
+      "repetition": 1,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 51.47757399999955,
+        "p50Ms": 3.7337289999995846,
+        "p95Ms": 7.045871000000261,
+        "maxMs": 7.045871000000261,
+        "attemptsPerSecond": 233.1112184890474,
+        "successfulRequestsPerSecond": 233.1112184890474,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 1400,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 5.970107000000098,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.045871000000261,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.258671000000504,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.973109999999906,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.8430029999999533,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.6114729999999327,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.136672999999973,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 4.672196999999869,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.840885999999955,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.728172000000086,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.57831299999998,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.7337289999995846,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "csvSha256": "3d9186c7f3070dce618688e32e54b88d917d5c96843e49493524cef5697d5aab",
+      "concurrency": 1,
+      "repetition": 2,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 50.044004000000314,
+        "p50Ms": 3.663343000000168,
+        "p95Ms": 8.047298999999839,
+        "maxMs": 8.047298999999839,
+        "attemptsPerSecond": 239.788966526338,
+        "successfulRequestsPerSecond": 239.788966526338,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 1400,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 8.047298999999839,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.052010000000337,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.7111960000002,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.3035689999996976,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.374655999999959,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.889933999999812,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.7654959999999846,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.726357999999891,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.8510970000006637,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.5794450000003053,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.9885830000002898,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.663343000000168,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "csvSha256": "3d9186c7f3070dce618688e32e54b88d917d5c96843e49493524cef5697d5aab",
+      "concurrency": 1,
+      "repetition": 3,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 43.75977299999977,
+        "p50Ms": 3.2517509999997856,
+        "p95Ms": 6.83591399999932,
+        "maxMs": 6.83591399999932,
+        "attemptsPerSecond": 274.22445724295835,
+        "successfulRequestsPerSecond": 274.22445724295835,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 1400,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 4.761680999999953,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.83591399999932,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.205665999999837,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.37893399999939,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.3625889999993888,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.633017000000109,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.2517509999997856,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.6126860000003944,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 3.097208000000137,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.4752479999997377,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 2.14621200000056,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 1.928012000000308,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "csvSha256": "3d9186c7f3070dce618688e32e54b88d917d5c96843e49493524cef5697d5aab",
+      "concurrency": 4,
+      "repetition": 1,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 30.20636899999954,
+        "p50Ms": 8.939391999999316,
+        "p95Ms": 12.625227999999879,
+        "maxMs": 12.625227999999879,
+        "attemptsPerSecond": 397.2672120902775,
+        "successfulRequestsPerSecond": 397.2672120902775,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 2000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 9.318061999999372,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.318623000000116,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.622481999999764,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.620629000000008,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.646228000000519,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.939391999999316,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.625227999999879,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.230400000000373,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.90325699999994,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.355950000000121,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.818718999999874,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.640527999999904,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "csvSha256": "3d9186c7f3070dce618688e32e54b88d917d5c96843e49493524cef5697d5aab",
+      "concurrency": 4,
+      "repetition": 2,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 56.535627000000204,
+        "p50Ms": 17.574276000000282,
+        "p95Ms": 30.308552999999847,
+        "maxMs": 30.308552999999847,
+        "attemptsPerSecond": 212.2555393256708,
+        "successfulRequestsPerSecond": 212.2555393256708,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 2000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 22.157924000000094,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 25.41622499999994,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 29.27871799999957,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 30.308552999999847,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 16.038007000000107,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.563591000000088,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.575949000000037,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.574276000000282,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.143408999999338,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 5.985869000000093,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.1987120000003415,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.926771000000372,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 100,
+      "csvBytes": 3774,
+      "csvSha256": "3d9186c7f3070dce618688e32e54b88d917d5c96843e49493524cef5697d5aab",
+      "concurrency": 4,
+      "repetition": 3,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 46.220439999999144,
+        "p50Ms": 11.912409999999909,
+        "p95Ms": 23.70048399999996,
+        "maxMs": 23.70048399999996,
+        "attemptsPerSecond": 259.62539517149173,
+        "successfulRequestsPerSecond": 259.62539517149173,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 2000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 17.411995999999817,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.288500999999997,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.51477200000045,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 23.70048399999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 14.038010999999642,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.912409999999909,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.901144999999815,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.580848999999944,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.108005000000048,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.354241000000002,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.808528000000479,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.450768000000608,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "csvSha256": "d4a4f6e2b1d7bd7ca79863a531380cabd02ff3a9ed6114cb5376a799060ba125",
+      "concurrency": 1,
+      "repetition": 1,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 118.40310300000056,
+        "p50Ms": 9.238091999999597,
+        "p95Ms": 19.814674999999625,
+        "maxMs": 19.814674999999625,
+        "attemptsPerSecond": 101.34869522802914,
+        "successfulRequestsPerSecond": 101.34869522802914,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 14000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 10.294268000000557,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.238091999999597,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.790436000000227,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.659192000000075,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.572683000000325,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.616602999999486,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 19.814674999999625,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 10.744768000000477,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.072540999999546,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.0530369999996765,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.146171999999751,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.268578000000161,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "csvSha256": "d4a4f6e2b1d7bd7ca79863a531380cabd02ff3a9ed6114cb5376a799060ba125",
+      "concurrency": 1,
+      "repetition": 2,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 110.8057090000002,
+        "p50Ms": 8.347390999999334,
+        "p95Ms": 14.2990690000006,
+        "maxMs": 14.2990690000006,
+        "attemptsPerSecond": 108.29766903075344,
+        "successfulRequestsPerSecond": 108.29766903075344,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 14000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 12.268648999999641,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 12.084821999999804,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.50190399999974,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.840777000000344,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.57364299999972,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.314956000000166,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 14.2990690000006,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.558557000000292,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 8.347390999999334,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.859699999999975,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.8091739999999845,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.05963200000042,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "csvSha256": "d4a4f6e2b1d7bd7ca79863a531380cabd02ff3a9ed6114cb5376a799060ba125",
+      "concurrency": 1,
+      "repetition": 3,
+      "warmupRequests": 2,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 100.468973,
+        "p50Ms": 7.358612999999423,
+        "p95Ms": 12.812479999999596,
+        "maxMs": 12.812479999999596,
+        "attemptsPerSecond": 119.43985930860465,
+        "successfulRequestsPerSecond": 119.43985930860465,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 14,
+        "observedRuns": 14,
+        "observedRecords": 14000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 12.812479999999596,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 9.532156000000214,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.982805999999982,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.199745000000803,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 10.837556999999833,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.248156000000563,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.590624000000389,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.990387999999257,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.358612999999423,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.193643999999949,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 7.177278999999544,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 6.336269000000357,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "csvSha256": "d4a4f6e2b1d7bd7ca79863a531380cabd02ff3a9ed6114cb5376a799060ba125",
+      "concurrency": 4,
+      "repetition": 1,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 71.68176700000004,
+        "p50Ms": 21.635975000000144,
+        "p95Ms": 34.48702400000002,
+        "maxMs": 34.48702400000002,
+        "attemptsPerSecond": 167.40658750781066,
+        "successfulRequestsPerSecond": 167.40658750781066,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 20000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 23.712341999999808,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 24.65377399999943,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 25.03137400000014,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 28.836099000000104,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 21.635975000000144,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 21.936689999999544,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 34.48702400000002,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 21.13506899999993,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 15.68493799999942,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 18.920295000000806,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 20.807975000000624,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.555911000000378,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "csvSha256": "d4a4f6e2b1d7bd7ca79863a531380cabd02ff3a9ed6114cb5376a799060ba125",
+      "concurrency": 4,
+      "repetition": 2,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 69.10278199999993,
+        "p50Ms": 19.94754599999942,
+        "p95Ms": 31.98930500000006,
+        "maxMs": 31.98930500000006,
+        "attemptsPerSecond": 173.6543689369845,
+        "successfulRequestsPerSecond": 173.6543689369845,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 20000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 25.191475999999966,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 25.688766999999643,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 25.984824000000117,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 26.702448000000004,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 18.096269000000575,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 18.371856000000662,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 31.98930500000006,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 21.227968999999575,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 17.234959000001254,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 19.94754599999942,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 16.15473800000109,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 10.718824000001405,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contract": "inventory-v1",
+      "rows": 1000,
+      "csvBytes": 38424,
+      "csvSha256": "d4a4f6e2b1d7bd7ca79863a531380cabd02ff3a9ed6114cb5376a799060ba125",
+      "concurrency": 4,
+      "repetition": 3,
+      "warmupRequests": 8,
+      "summary": {
+        "attempts": 12,
+        "successes": 12,
+        "errors": 0,
+        "errorRate": 0,
+        "durationMs": 71.479781,
+        "p50Ms": 22.597638000001098,
+        "p95Ms": 31.077755000000252,
+        "maxMs": 31.077755000000252,
+        "attemptsPerSecond": 167.87964137718888,
+        "successfulRequestsPerSecond": 167.87964137718888,
+        "statusCounts": {
+          "201": 12
+        }
+      },
+      "verification": {
+        "historyStatus": 200,
+        "expectedRuns": 20,
+        "observedRuns": 20,
+        "observedRecords": 20000,
+        "uniqueRunIds": true,
+        "passed": true
+      },
+      "samples": [
+        {
+          "latencyMs": 21.757798999999068,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 22.597638000001098,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 23.157913999999437,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 23.66054299999996,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 27.851972999998907,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 28.987777999998798,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 29.93378699999994,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 31.077755000000252,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 16.538486999999805,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 13.720432000000073,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 18.03423599999951,
+          "status": 201,
+          "ok": true,
+          "error": null
+        },
+        {
+          "latencyMs": 11.474018000000797,
+          "status": 201,
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "verified": true
+}
