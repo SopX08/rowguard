@@ -32,6 +32,6 @@ History queries select summary columns rather than report JSON. Pagination uses 
 - No external pipeline, queue, downstream ingestion, anomaly model or predictive accuracy claim.
 - No tenant boundary inside the app. The hosted demo relies on owner-private platform access; local development binds loopback. Same-origin checks do not replace authentication.
 - No deletion/retention or operator monitoring yet. No production availability or throughput claim.
-- Two append-only SQL migrations exist. The second adds contract insert/update guards; local startup adopts the original schema and records ordered migrations transactionally. Future contract catalog additions must also update the SQL guard through a new migration. Never edit an applied migration.
+- Two append-only SQL migrations exist. The second adds contract insert/update guards; local startup adopts the original schema and records ordered migrations transactionally. Failed local startup rolls back all pending migrations and ledger entries; unknown or gapped ledgers fail closed. See [migration recovery](migration-safety.md) for tested limits. Future contract catalog additions must also update the SQL guard through a new migration. Never edit an applied migration.
 - SQLite uses WAL and a bounded busy timeout locally; a production service must plan contention, quotas and concurrency for its actual storage provider.
 - Node SQLite and D1 use separate databases. The adapter shares query semantics but must not be mistaken for a full D1 emulator.

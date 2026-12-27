@@ -8,13 +8,13 @@ The December 2026 official Amazon Canada Summer 2027 SDE internship listing call
 | --- | --- |
 | Backend APIs | Request validation, explicit status codes, bounded bodies and replay semantics in `src/api.mjs` |
 | SQL/data engineering | Schema constraints, aggregates, indexed cursor pagination and separate summary/report storage |
-| Correctness | 53 local tests covering parser/API/SQLite behavior, backward-compatible contract versions and benchmark calculations/entry point |
+| Correctness | 60 local tests covering parser/API/SQLite behavior, backward-compatible contract versions and benchmark calculations/entry point |
 | Delivery | Node local adapter, Worker/D1 build, CI workflow, container configuration and documented limits |
 | Communication | Architecture decisions, reproducible examples and transparent AI disclosure |
 
 ## Accurate project summary
 
-**RowGuard — AI-assisted data-quality portfolio prototype.** CSV contract validation, a JavaScript REST API, SQLite/D1 run history, idempotent submissions, a dashboard and 53 automated tests.
+**RowGuard — AI-assisted data-quality portfolio prototype.** CSV contract validation, a JavaScript REST API, SQLite/D1 run history, idempotent submissions, a dashboard and 60 automated tests.
 
 This summary describes the artifact. Do not turn it into a claim that Sophia personally designed, implemented or tested it without doing that work. After she reviews, runs and extends the project, resume bullets should describe her actual contribution and measured results. Avoid invented users, revenue, accuracy, performance gains or production usage.
 

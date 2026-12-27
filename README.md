@@ -48,7 +48,7 @@ npm run build
 npm run validate
 ```
 
-The test suite has **53 passing tests**, including 17 contract-selection/legacy-upgrade and 11 benchmark regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
+The test suite has **60 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark and 7 migration-failure regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
 
 ### Container option
 
@@ -113,3 +113,7 @@ Run `npm run bench` to exercise the real local HTTP/SQLite entry point against f
 The [December 26 observed run](benchmarks/results/2026-12-26/README.md) has 36 trials, three repetitions per case, 10/100/1,000-row synthetic datasets, concurrency 1/4 and 432 measured requests with zero observed errors. Temporary database files use the project filesystem, not the memory-backed `/tmp` used by the retained preliminary snapshots. These are short shared-cloud loopback measurements, not production capacity, hosted D1 performance, a regression threshold or an optimization claim.
 
 See [methodology, caveats and interview exercises](docs/benchmarking.md), [raw final samples](benchmarks/results/2026-12-26/report.json) and the [HTML evidence report](benchmarks/results/2026-12-26/index.html). The benchmark code, tests and measurements were produced by ChatGPT/Codex on Sophia’s behalf.
+
+## Migration safety
+
+Local startup now refuses incomplete/newer migration ledgers and identifies failed migrations without returning a partial adapter. Synthetic rollback and real-server restart tests preserve legacy reports and idempotency fingerprints. See [migration safety, recovery and learning exercises](docs/migration-safety.md). No applied SQL migration or private deployment was changed.
