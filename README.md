@@ -48,7 +48,7 @@ npm run build
 npm run validate
 ```
 
-The test suite has **60 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark and 7 migration-failure regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
+The test suite has **72 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark, 7 migration-failure and 12 retention-preview regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
 
 ### Container option
 
@@ -117,3 +117,7 @@ See [methodology, caveats and interview exercises](docs/benchmarking.md), [raw f
 ## Migration safety
 
 Local startup now refuses incomplete/newer migration ledgers and identifies failed migrations without returning a partial adapter. Synthetic rollback and real-server restart tests preserve legacy reports and idempotency fingerprints. See [migration safety, recovery and learning exercises](docs/migration-safety.md). No applied SQL migration or private deployment was changed.
+
+## Read-only retention preview
+
+`npm run retention:preview -- --database EXISTING.sqlite --before 2026-12-28T00:00:00.000Z` reports candidate counts and a bounded sample from an explicit local database. It never deletes reports or applies migrations. JSON and offline HTML output use one read snapshot, strict UTC cutoff semantics and metadata-only samples. See [usage, verification, limitations and learning exercises](docs/retention-preview.md). No retention endpoint or automatic policy is enabled.

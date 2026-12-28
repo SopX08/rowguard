@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "tool": "rowguard-retention-preview",
+  "mode": "read-only",
+  "generatedAt": "2026-12-28T14:03:44.369Z",
+  "cutoffExclusive": "2026-12-28T00:00:00.000Z",
+  "snapshot": {
+    "schema": "0000_runs.sql,0001_contract_guard.sql",
+    "maxSequence": 5
+  },
+  "totals": {
+    "runs": 5,
+    "records": 52
+  },
+  "candidates": {
+    "runs": 3,
+    "records": 32,
+    "flaggedRecords": 12,
+    "oldestCreatedAt": "2026-12-26T12:00:00.000Z",
+    "newestCreatedAt": "2026-12-27T23:59:59.999Z"
+  },
+  "retained": {
+    "runs": 2,
+    "records": 20
+  },
+  "byContract": [
+    {
+      "contract": "orders-v1",
+      "totalRuns": 3,
+      "candidateRuns": 2,
+      "candidateRecords": 24
+    },
+    {
+      "contract": "inventory-v1",
+      "totalRuns": 2,
+      "candidateRuns": 1,
+      "candidateRecords": 8
+    }
+  ],
+  "sample": {
+    "limit": 2,
+    "truncated": true,
+    "ordering": "createdAt ASC, sequence ASC",
+    "runs": [
+      {
+        "id": "synthetic-inventory-old",
+        "sequence": 4,
+        "contract": "inventory-v1",
+        "createdAt": "2026-12-26T12:00:00.000Z",
+        "records": 8,
+        "outcome": "blocked"
+      },
+      {
+        "id": "synthetic-orders-older",
+        "sequence": 5,
+        "contract": "orders-v1",
+        "createdAt": "2026-12-26T12:00:00.000Z",
+        "records": 12,
+        "outcome": "blocked"
+      }
+    ]
+  },
+  "limitations": [
+    "Preview only: no reports, keys or migration records were deleted or updated.",
+    "Strictly earlier than the explicit UTC cutoff; a run exactly at the cutoff is retained.",
+    "One SQLite read-transaction snapshot; later writes can change candidates. This is not an executable deletion plan.",
+    "Deleting reports in a future feature would also remove their replay keys unless a separate tombstone policy is designed.",
+    "No raw CSV, filenames, request hashes, idempotency keys or report payloads are included. Treat run metadata as private.",
+    "SQLite may create or maintain WAL/shared-memory sidecars even for read-only access. Do not use an immutable copy that omits live WAL data.",
+    "Local SQLite only, not hosted D1. No storage-size estimate, disk-reclamation claim, backup or automatic retention."
+  ]
+}
