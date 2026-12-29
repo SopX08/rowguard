@@ -69,6 +69,38 @@ export const SAMPLE_CSV='order_id,ordered_at,amount,status\nRG-101,2026-12-01,49
 export const INVENTORY_SAMPLE_CSV='sku,warehouse,quantity,updated_at\nSKU-101,north,10,2026-12-25\nSKU-102,north,0,2026-12-25\nSKU-101,north,5,2026-12-25\nSKU-103,south,-2,2026-12-25\nSKU-104,central,4,2026-12-25\nSKU-105,west,3,2026-02-30\nSKU-101,south,6,2026-12-25\nSKU-106,east,1000000,2026-12-25\n';
 export function contractDetails(version){const contract=getContract(version);return {...contract,sample:contract.version==='orders-v1'?SAMPLE_CSV:INVENTORY_SAMPLE_CSV};}
 
+export const REQUEST_BODY_LIMIT=160000;
+export const REQUEST_BODY_TIMEOUT_MS=10000;
+export async function readJSONBody(request,{timeoutMs=REQUEST_BODY_TIMEOUT_MS,cancelOnError=true}={}){
+  // The supported format is deliberately narrow: JSON encoded as UTF-8.
+  if(!/^\s*application\/json\s*(?:;\s*charset\s*=\s*(?:utf-8|"utf-8")\s*)?$/i.test(request.headers.get('content-type')??''))throw new InputError('Use application/json with optional charset=utf-8.',415);
+  if(!request.body)throw new InputError('A JSON body is required.',400);
+  if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>60000)throw new Error('Invalid request-body timeout configuration.');
+  const reader=request.body.getReader();let timer,finished=false;
+  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new InputError('Request body timed out. Retry with the same idempotency key.',408)),timeoutMs);});
+  const consume=async()=>{
+    const chunks=[];let bytes=0;
+    while(true){
+      let part;try{part=await reader.read();}catch{throw new InputError('Request body could not be read. Retry with the same idempotency key.',400);}
+      if(part.done)break;bytes+=part.value.byteLength;
+      if(bytes>REQUEST_BODY_LIMIT)throw new InputError('Request exceeds 160 KB.',413);
+      chunks.push(part.value);
+    }
+    const data=new Uint8Array(bytes);let position=0;for(const chunk of chunks){data.set(chunk,position);position+=chunk.byteLength;}
+    try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{throw new InputError('Body must be valid UTF-8 JSON.',400);}
+  };
+  const consuming=consume();
+  try{const body=await Promise.race([consuming,deadline]);finished=true;return body;}
+  finally{
+    clearTimeout(timer);
+    // Cancellation is best effort: a broken or stalled source must not hold up the error response.
+    const release=()=>{try{reader.releaseLock();}catch{}};
+    if(finished)release();
+    else if(cancelOnError)void reader.cancel().catch(()=>{}).finally(release);
+    else void consuming.finally(release).catch(()=>{});
+  }
+}
+
 export function createStore(db){
   const summary=row=>({id:row.run_id,filename:row.filename,createdAt:row.created_at,totalRecords:row.total_records,invalidRecords:row.invalid_records,issueCount:row.issue_count,score:row.score,outcome:row.outcome,contract:row.contract,sequence:row.seq});
   return {
@@ -81,15 +113,7 @@ export function createStore(db){
 }
 
 export const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
-async function readBody(request){
-  if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new InputError('Use application/json.',415);
-  if(!request.body)throw new InputError('A JSON body is required.',400);
-  const reader=request.body.getReader(),chunks=[];let bytes=0;
-  while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>160000){await reader.cancel();throw new InputError('Request exceeds 160 KB.',413);}chunks.push(value);}
-  const data=new Uint8Array(bytes);let pos=0;for(const chunk of chunks){data.set(chunk,pos);pos+=chunk.length;}
-  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{throw new InputError('Body must be valid UTF-8 JSON.',400);}
-}
-export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID()}={}){
+export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID(),bodyTimeoutMs=REQUEST_BODY_TIMEOUT_MS,cancelBodyOnError=true}={}){
   try{
     const url=new URL(request.url),path=url.pathname;
     if(path==='/api/health'&&request.method==='GET')return json({ok:true,contract:CONTRACT.version});
@@ -106,7 +130,7 @@ export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>
     if(match&&request.method==='GET'){const report=await store.get(match[1]);return report?json(report):json({error:'Run not found.'},404);}
     if(path==='/api/runs'&&request.method==='POST'){
       const origin=request.headers.get('origin');if(origin&&origin!==url.origin)throw new InputError('Cross-origin writes are not allowed.',403);
-      const body=await readBody(request);
+      const body=await readJSONBody(request,{timeoutMs:bodyTimeoutMs,cancelOnError:cancelBodyOnError});
       if(!body||typeof body!=='object'||Array.isArray(body))throw new InputError('Expected a JSON object.',400);
       const {csv,filename,idempotencyKey:key}=body;
       if(typeof filename!=='string'||!filename.trim()||filename.length>120||/[\x00-\x1f]/.test(filename))throw new InputError('Use a filename of 1–120 characters without control characters.',400);

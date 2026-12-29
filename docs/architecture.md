@@ -11,7 +11,7 @@ flowchart LR
 
 ## Boundaries
 
-`src/quality.mjs` has no database or browser dependencies. It parses the file and reports record-level contract failures deterministically. `src/api.mjs` handles request bounds, errors, same-origin writes and idempotency. `src/store.mjs` owns SQL. `src/sqlite.mjs` implements the D1-style statement surface using actual local SQLite. `src/server.mjs` adapts Node HTTP requests; `scripts/build.mjs` creates a single Worker module from the shared source and embeds the UI.
+`src/quality.mjs` has no database or browser dependencies. It parses the file and reports record-level contract failures deterministically. `src/body.mjs` handles strict JSON media types, bounded UTF-8 reads and the body deadline. `src/api.mjs` handles errors, same-origin writes and idempotency. `src/store.mjs` owns SQL. `src/sqlite.mjs` implements the D1-style statement surface using actual local SQLite. `src/server.mjs` adapts Node HTTP requests; `scripts/build.mjs` creates a single Worker module from the shared source and embeds the UI.
 
 The explicit contract is intentionally narrow. The catalog now contains orders-v1 and inventory-v1. API requests select only these explicit versions; omission still means orders-v1. Metadata and field rules are served to the dashboard. Future schemas need versioned, validated definitions and tests rather than arbitrary SQL or executable rules.
 

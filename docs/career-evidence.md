@@ -8,13 +8,13 @@ The December 2026 official Amazon Canada Summer 2027 SDE internship listing call
 | --- | --- |
 | Backend APIs | Request validation, explicit status codes, bounded bodies and replay semantics in `src/api.mjs` |
 | SQL/data engineering | Schema constraints, aggregates, indexed cursor pagination and separate summary/report storage |
-| Correctness | 72 local tests covering parser/API/SQLite behavior, backward-compatible contract versions and benchmark calculations/entry point |
+| Correctness | 85 local tests covering parser/API/SQLite behavior, backward-compatible contract versions and benchmark calculations/entry point |
 | Delivery | Node local adapter, Worker/D1 build, CI workflow, container configuration and documented limits |
 | Communication | Architecture decisions, reproducible examples and transparent AI disclosure |
 
 ## Accurate project summary
 
-**RowGuard — AI-assisted data-quality portfolio prototype.** CSV contract validation, a JavaScript REST API, SQLite/D1 run history, idempotent submissions, a dashboard and 72 automated tests.
+**RowGuard — AI-assisted data-quality portfolio prototype.** CSV contract validation, a JavaScript REST API, SQLite/D1 run history, idempotent submissions, a dashboard and 85 automated tests.
 
 This summary describes the artifact. Do not turn it into a claim that Sophia personally designed, implemented or tested it without doing that work. After she reviews, runs and extends the project, resume bullets should describe her actual contribution and measured results. Avoid invented users, revenue, accuracy, performance gains or production usage.
 
@@ -29,3 +29,7 @@ The synthetic [local benchmark](benchmarking.md) adds reproducible performance e
 ## Retention-policy evidence
 
 The [read-only retention preview](retention-preview.md) demonstrates explicit date semantics, SQL snapshots, bounded metadata output and retry-policy tradeoffs. Twelve new tests exercise real CLI and HTTP behavior. It does not delete reports, estimate storage savings or establish production operational experience.
+
+## Request-ingestion correctness
+
+The [JSON ingress guard](request-ingestion.md) closes a reproduced media-type gap and adds body-read deadlines, cancellation handling and real HTTP/Worker regressions. It demonstrates why socket-level tests complement isolated stream tests. Hosted behavior and production abuse resistance remain unverified.

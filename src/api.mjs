@@ -1,15 +1,8 @@
+import {readJSONBody,REQUEST_BODY_TIMEOUT_MS} from './body.mjs';
 import {CONTRACT,CONTRACTS,InputError,inspectCSV,getContract,contractDetails} from './quality.mjs';
 import {createStore} from './store.mjs';
 export const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
-async function readBody(request){
-  if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new InputError('Use application/json.',415);
-  if(!request.body)throw new InputError('A JSON body is required.',400);
-  const reader=request.body.getReader(),chunks=[];let bytes=0;
-  while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>160000){await reader.cancel();throw new InputError('Request exceeds 160 KB.',413);}chunks.push(value);}
-  const data=new Uint8Array(bytes);let pos=0;for(const chunk of chunks){data.set(chunk,pos);pos+=chunk.length;}
-  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{throw new InputError('Body must be valid UTF-8 JSON.',400);}
-}
-export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID()}={}){
+export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID(),bodyTimeoutMs=REQUEST_BODY_TIMEOUT_MS,cancelBodyOnError=true}={}){
   try{
     const url=new URL(request.url),path=url.pathname;
     if(path==='/api/health'&&request.method==='GET')return json({ok:true,contract:CONTRACT.version});
@@ -26,7 +19,7 @@ export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>
     if(match&&request.method==='GET'){const report=await store.get(match[1]);return report?json(report):json({error:'Run not found.'},404);}
     if(path==='/api/runs'&&request.method==='POST'){
       const origin=request.headers.get('origin');if(origin&&origin!==url.origin)throw new InputError('Cross-origin writes are not allowed.',403);
-      const body=await readBody(request);
+      const body=await readJSONBody(request,{timeoutMs:bodyTimeoutMs,cancelOnError:cancelBodyOnError});
       if(!body||typeof body!=='object'||Array.isArray(body))throw new InputError('Expected a JSON object.',400);
       const {csv,filename,idempotencyKey:key}=body;
       if(typeof filename!=='string'||!filename.trim()||filename.length>120||/[\x00-\x1f]/.test(filename))throw new InputError('Use a filename of 1–120 characters without control characters.',400);
