@@ -1,6 +1,7 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {api} from './api.mjs';
+import {observeAPI} from './observe.mjs';
 import {openDatabase} from './sqlite.mjs';
 const db=openDatabase(process.env.DATA_FILE||'.data/rowguard.sqlite');
 const files={'/':['index.html','text/html;charset=utf-8'],'/app.js':['app.js','text/javascript;charset=utf-8'],'/style.css':['style.css','text/css;charset=utf-8']};
@@ -10,7 +11,7 @@ if(!Number.isInteger(port)||port<0||port>65535)throw new Error('PORT must be an 
 const server=createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://'+req.headers.host);let response;
-    if(url.pathname.startsWith('/api/'))response=await api(new Request(url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})}),db,{cancelBodyOnError:false});
+    if(url.pathname.startsWith('/api/')){const request=new Request(url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})});response=await observeAPI(request,()=>api(request,db,{cancelBodyOnError:false}));}
     else if(files[url.pathname]&&req.method==='GET'){const [file,type]=files[url.pathname];response=new Response(await readFile(new URL('../public/'+file,import.meta.url)),{headers:{'content-type':type,'x-content-type-options':'nosniff'}});}
     else response=new Response('Not found',{status:404});
     // Failed uploads may leave unread bytes. Close after delivering the JSON error;

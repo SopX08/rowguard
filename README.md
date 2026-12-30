@@ -48,7 +48,7 @@ npm run build
 npm run validate
 ```
 
-The test suite has **85 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark, 7 migration-failure and 12 retention-preview and 13 request-ingestion regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
+The test suite has **93 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark, 7 migration-failure and 12 retention-preview and 13 request-ingestion and 8 observability regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
 
 ### Container option
 
@@ -123,3 +123,7 @@ Local startup now refuses incomplete/newer migration ledgers and identifies fail
 ## Read-only retention preview
 
 `npm run retention:preview -- --database EXISTING.sqlite --before 2026-12-28T00:00:00.000Z` reports candidate counts and a bounded sample from an explicit local database. It never deletes reports or applies migrations. JSON and offline HTML output use one read snapshot, strict UTC cutoff semantics and metadata-only samples. See [usage, verification, limitations and learning exercises](docs/retention-preview.md). No retention endpoint or automatic policy is enabled.
+
+## API request references
+
+API responses carry a fresh `x-request-id`, and failed dashboard requests show that reference. The local server/generated Worker emits a fixed structured completion record with route category, status and response-construction duration, excluding raw datasets and request secrets. See [how to correlate a response, limits and learning exercises](docs/request-observability.md). This is best-effort application diagnostics; the owner-private deployment remains unchanged.

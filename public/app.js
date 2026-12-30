@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);let selected=null,cursor=null,runs=[],issuePage=0,busy=false;
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
-async function request(path,options={}){const r=await fetch(path,options);let data;try{data=await r.json();}catch{throw new Error('The server did not return JSON. Check your sign-in and try again.');}if(!r.ok)throw new Error(data.error||'Request failed.');return data;}
+async function request(path,options={}){const r=await fetch(path,options);let data;try{data=await r.json();}catch{throw new Error('The server did not return JSON. Check your sign-in and try again.');}if(!r.ok){const id=r.headers.get('x-request-id'),reference=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id||'')?' Reference: '+id:'';throw new Error((data.error||'Request failed.')+reference);}return data;}
 function fail(error){$('error').textContent=error.message;$('message').textContent='';}
 function setBusy(value){busy=value;$('sample').disabled=value;$('validate').disabled=value||!$('csv').value.trim();$('refresh').disabled=value;$('contract-select').disabled=value;$('file').disabled=value;$('sample').textContent=value?'Validating…':'Run sample dataset';}
 function time(iso){return new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}

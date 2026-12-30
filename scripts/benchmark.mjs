@@ -115,7 +115,7 @@ async function trial(config,contract,rows,concurrency,repetition){
 }
 async function optionalText(path){try{return (await readFile(path,'utf8')).trim();}catch{return null;}}
 async function metadata(){
-  const files=['src/api.mjs','src/body.mjs','src/quality.mjs','src/store.mjs','src/sqlite.mjs','src/server.mjs','drizzle/0000_runs.sql','drizzle/0001_contract_guard.sql'];
+  const files=['src/api.mjs','src/body.mjs','src/observe.mjs','src/quality.mjs','src/store.mjs','src/sqlite.mjs','src/server.mjs','drizzle/0000_runs.sql','drizzle/0001_contract_guard.sql'];
   const digest=async paths=>{const h=createHash('sha256');for(const name of paths)h.update(name+'\0').update(await readFile(join(root,name))).update('\0');return h.digest('hex');};
   let baseGitCommit=null,workingTreeDirty=null;try{baseGitCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();workingTreeDirty=Boolean(execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim());}catch{}
   const sqlite=new DatabaseSync(':memory:');let sqliteVersion;try{sqliteVersion=sqlite.prepare('SELECT sqlite_version() version').get().version;}finally{sqlite.close();}

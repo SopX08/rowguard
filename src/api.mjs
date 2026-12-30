@@ -33,5 +33,5 @@ export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>
       catch(error){const winner=await store.byKey(key);if(winner)return winner.request_hash===hash?json({run:await store.get(winner.run_id),replayed:true}):json({error:'This idempotency key already belongs to different content.'},409);throw error;}
     }
     return json({error:'Endpoint or method not found.'},404);
-  }catch(error){if(error instanceof InputError)return json({error:error.message},error.status);console.error('RowGuard request failed:',error.name);return json({error:'The request could not be completed. Retry with the same idempotency key.'},500);}
+  }catch(error){if(error instanceof InputError)return json({error:error.message},error.status);return json({error:'The request could not be completed. Retry with the same idempotency key.'},500);}
 }
