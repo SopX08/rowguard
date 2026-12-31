@@ -70,3 +70,18 @@ test('generated Worker uses the same response/log correlation without changing S
   const build=spawnSync(process.execPath,['scripts/build.mjs'],{cwd:dir,encoding:'utf8',timeout:10000});assert.equal(build.status,0,build.stderr);const worker=(await import(pathToFileURL(join(dir,'worker/index.js')).href)).default,db=openDatabase(),logs=[],original=console.log;console.log=line=>logs.push(JSON.parse(line));
   try{const first=await worker.fetch(request('/api/runs',payload),{DB:db});assert.equal(first.status,201);const id=(await first.json()).run.id;const replay=await worker.fetch(request('/api/runs',payload),{DB:db});assert.equal(replay.status,200);assert.equal((await replay.json()).run.id,id);assert.equal(logs.length,2);assert.equal(logs[0].requestId,first.headers.get('x-request-id'));assert.equal(logs[1].requestId,replay.headers.get('x-request-id'));assert.ok(!JSON.stringify(logs).includes('SYNTHETIC'));}finally{console.log=original;db.close();rmSync(dir,{recursive:true,force:true});}
 });
+test('generated Worker filters the actual SQL history, preserving global totals',async()=>{
+  const dir=mkdtempSync(join(tmpdir(),'rowguard-filter-worker-')),root=new URL('../',import.meta.url);
+  for(const name of ['src','scripts','public','drizzle'])cpSync(new URL(name+'/',root),join(dir,name),{recursive:true});
+  cpSync(new URL('package.json',root),join(dir,'package.json'));mkdirSync(join(dir,'.openai'));cpSync(new URL('.openai/hosting.json',root),join(dir,'.openai','hosting.json'));
+  const build=spawnSync(process.execPath,['scripts/build.mjs'],{cwd:dir,encoding:'utf8',timeout:10000});assert.equal(build.status,0,build.stderr);
+  const worker=(await import(pathToFileURL(join(dir,'worker/index.js')).href)).default,db=openDatabase(),original=console.log;console.log=()=>{};
+  try{
+    assert.equal((await worker.fetch(request('/api/runs',payload),{DB:db})).status,201);
+    const inventory={csv:'sku,warehouse,quantity,updated_at\nSKU,south,-1,2026-12-31',filename:'inventory.csv',contract:'inventory-v1',idempotencyKey:'worker-filter-inventory'};
+    assert.equal((await worker.fetch(request('/api/runs',inventory),{DB:db})).status,201);
+    const data=await (await worker.fetch(request('/api/runs?contract=inventory-v1&outcome=blocked'),{DB:db})).json();
+    assert.equal(data.runs.length,1);assert.equal(data.runs[0].filename,'inventory.csv');assert.equal(data.stats.runs,2);
+    const html=await (await worker.fetch(request('/'),{DB:db})).text();assert.ok(html.includes('id="history-contract"'));assert.ok(html.includes('id="history-outcome"'));
+  }finally{console.log=original;db.close();rmSync(dir,{recursive:true,force:true});}
+});

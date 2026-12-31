@@ -11,9 +11,15 @@ export async function api(request,db,{now=()=>new Date().toISOString(),uuid=()=>
     if(!db)throw new Error('Database is not configured.');
     const store=createStore(db);
     if(path==='/api/runs'&&request.method==='GET'){
-      const limit=Number(url.searchParams.get('limit')??20),before=Number(url.searchParams.get('before')??Number.MAX_SAFE_INTEGER);
-      if(!Number.isInteger(limit)||limit<1||limit>100||!Number.isSafeInteger(before)||before<1)throw new InputError('Use limit 1–100 and a positive integer cursor.',400);
-      return json({...await store.list(limit,before),stats:await store.stats()});
+      const params=url.searchParams;
+      for(const name of ['limit','before','contract','outcome'])if(params.getAll(name).length>1)throw new InputError('Do not repeat history filter parameters.',400);
+      const limitText=params.get('limit')??'20',beforeText=params.get('before')??String(Number.MAX_SAFE_INTEGER);
+      const limit=Number(limitText),before=Number(beforeText);
+      if(!/^[1-9][0-9]*$/.test(limitText)||!/^[1-9][0-9]*$/.test(beforeText)||!Number.isInteger(limit)||limit<1||limit>100||!Number.isSafeInteger(before)||before<1)throw new InputError('Use limit 1–100 and a positive integer cursor.',400);
+      const contract=params.get('contract'),outcome=params.get('outcome');
+      if(contract!==null)getContract(contract);
+      if(outcome!==null&&!['passed','blocked'].includes(outcome))throw new InputError('Use outcome passed or blocked.',400);
+      return json({...await store.list(limit,before,{contract,outcome}),stats:await store.stats()});
     }
     const match=path.match(/^\/api\/runs\/([a-zA-Z0-9-]{1,64})$/);
     if(match&&request.method==='GET'){const report=await store.get(match[1]);return report?json(report):json({error:'Run not found.'},404);}

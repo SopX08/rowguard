@@ -48,7 +48,7 @@ npm run build
 npm run validate
 ```
 
-The test suite has **93 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark, 7 migration-failure and 12 retention-preview and 13 request-ingestion and 8 observability regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
+The test suite has **98 passing tests**, including 17 contract-selection/legacy-upgrade, 11 benchmark, 7 migration-failure and 12 retention-preview and 13 request-ingestion and 8 observability and 5 history-filter regressions, covering the CSV contract and parser, real SQLite integration, replay/conflict/concurrent-write behavior, pagination, malformed/oversized requests, cross-origin writes, SQL parameter binding and persistence across database reopening. These are observed local results, not invented usage metrics. The initial [v0.1 CI run](https://github.com/SopX08/rowguard/actions/runs/51670499576) passed 25 tests. The [current CI workflow](https://github.com/SopX08/rowguard/actions) runs syntax, all tests, build and artifact checks for each revision; check its matching commit result. Browser verification also covered sample and valid uploads, saved history after reload, reopening reports, rule filtering, JSON download and malformed CSV rejection.
 
 ### Container option
 
@@ -73,7 +73,7 @@ curl http://127.0.0.1:4173/api/runs \
 | GET | `/api/contracts` | Explicit catalog with field rules and default contract |
 | GET | `/api/contract?version=inventory-v1` | Selected contract and sample; omitting version preserves orders-v1 |
 | POST | `/api/runs` | Validate and atomically save a report; 201 new, 200 replay, 409 conflicting key |
-| GET | `/api/runs?limit=20&before=123` | Summary history, cursor and SQL aggregate counts |
+| GET | `/api/runs?limit=20&before=123` | Summary history (optional contract/outcome filters), cursor and global SQL aggregates |
 | GET | `/api/runs/:id` | Full saved report or 404 |
 
 POST accepts `application/json`, optionally with one `charset=utf-8` parameter (case-insensitive, optionally double-quoted). Other media types or parameters return 415. A 10-second total body-read deadline returns 408; retry an uncertain request with its original idempotency key. Malformed UTF-8/JSON or body-read failure returns 400. See [request-ingestion verification and limits](docs/request-ingestion.md).
@@ -127,3 +127,7 @@ Local startup now refuses incomplete/newer migration ledgers and identifies fail
 ## API request references
 
 API responses carry a fresh `x-request-id`, and failed dashboard requests show that reference. The local server/generated Worker emits a fixed structured completion record with route category, status and response-construction duration, excluding raw datasets and request secrets. See [how to correlate a response, limits and learning exercises](docs/request-observability.md). This is best-effort application diagnostics; the owner-private deployment remains unchanged.
+
+## Filtered run history
+
+Use the history contract/result controls or `GET /api/runs?contract=inventory-v1&outcome=blocked` to investigate matching saved runs. Cursor pagination happens after filtering; workspace totals stay global. See [history filters and learning exercises](docs/history-filters.md).
