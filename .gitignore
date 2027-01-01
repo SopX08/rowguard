@@ -7,3 +7,6 @@ bundle/
 .openai/local*
 
 .benchmarks/
+
+.venv-openapi/
+__pycache__/

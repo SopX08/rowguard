@@ -1,0 +1,6 @@
+{
+  "csv": "sku,warehouse,quantity,updated_at\nSYNTHETIC-1,north,-1,2027-01-01\n",
+  "filename": "synthetic-inventory.csv",
+  "idempotencyKey": "synthetic-inventory-001",
+  "contract": "inventory-v1"
+}

@@ -16,5 +16,10 @@ jobs:
           package-manager-cache: false
       - run: npm run check
       - run: npm test
+      - name: Validate executable OpenAPI contract (development dependencies only)
+        run: |
+          python3 -m venv .venv-openapi
+          .venv-openapi/bin/python -m pip install --disable-pip-version-check -r requirements-openapi.txt
+          .venv-openapi/bin/python scripts/validate-openapi.py
       - run: npm run build
       - run: npm run validate

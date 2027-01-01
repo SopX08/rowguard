@@ -1,0 +1,997 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "RowGuard local API",
+    "version": "0.2.0",
+    "description": "Executable description of the existing Node/SQLite and generated Worker API. Synthetic examples only. No new HTTP endpoints, auth or public hosting are implied. API has no independent authentication/tenant isolation; keep any demo owner-private. Schemas describe responses, not proof of full behavior or production readiness. AI implementation and verification by ChatGPT/Codex on Sophia Xu\u2019s behalf."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4173",
+      "description": "Local synthetic development only"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Liveness and default contract",
+        "responses": {
+          "200": {
+            "description": "Alive; not a database readiness check.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Generic safe internal error. If a write outcome is uncertain, retry the original exact payload and idempotency key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contracts": {
+      "get": {
+        "operationId": "listContracts",
+        "summary": "Catalog of explicit versioned contracts",
+        "responses": {
+          "200": {
+            "description": "Catalog with field rules and limits.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Generic safe internal error. If a write outcome is uncertain, retry the original exact payload and idempotency key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contract": {
+      "get": {
+        "operationId": "getContract",
+        "summary": "Contract details and synthetic sample",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "orders-v1",
+                "inventory-v1"
+              ],
+              "default": "orders-v1"
+            },
+            "description": "Omitting version selects orders-v1. Current implementation uses the first repeated version value; unlike history, duplicates are not rejected. Unknown query names are ignored."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Selected contract and sample.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown contract version.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Generic safe internal error. If a write outcome is uncertain, retry the original exact payload and idempotency key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs": {
+      "post": {
+        "operationId": "createRun",
+        "summary": "Inspect CSV and save a passing or blocked report",
+        "description": "A valid CSV envelope with row-level violations is saved as a blocked report, not rejected with 422. Inspect/schema validation happens before replay lookup. Replay fingerprint hashes exact CSV, exact filename and resolved contract version (omitted/explicit orders-v1 equivalent). Different keys create separate reports. Raw CSV is not stored. Origin, when supplied, must equal the request URL origin. JSON is UTF-8, at most 160,000 bytes, with a 10-second total body-read deadline; media type must be application/json optionally with a single charset=utf-8 parameter (case-insensitive, optionally quoted). Unknown JSON properties are ignored. No idempotency-key header is read.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRun"
+              },
+              "examples": {
+                "blockedInventory": {
+                  "summary": "Correct headers; negative quantity saves a blocked run",
+                  "value": {
+                    "csv": "sku,warehouse,quantity,updated_at\nSYNTHETIC-1,north,-1,2027-01-01\n",
+                    "filename": "synthetic-inventory.csv",
+                    "idempotencyKey": "synthetic-inventory-001",
+                    "contract": "inventory-v1"
+                  }
+                },
+                "passingOrders": {
+                  "value": {
+                    "csv": "order_id,ordered_at,amount,status\nSYNTHETIC-ORDER,2027-01-01,1.00,paid\n",
+                    "filename": "synthetic-orders.csv",
+                    "idempotencyKey": "synthetic-orders-001",
+                    "contract": "orders-v1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "New saved report; replayed=false, whether passed or blocked.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedRun"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Exact same-key replay; same saved report ID, replayed=true, fresh request reference.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayedRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed UTF-8/JSON/object, filename/key validation or unknown contract.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin differs from request URL origin.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Total body-read deadline exceeded. Retry the original exact payload/key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key already belongs to different valid content.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON bytes, CSV bytes, field length or record count exceed limits.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type, charset or parameters.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Empty/malformed CSV, missing records or wrong headers; no report saved.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Generic safe internal error. If a write outcome is uncertain, retry the original exact payload and idempotency key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listRuns",
+        "summary": "Filtered keyset history plus global workspace totals",
+        "description": "Filters are applied in parameter-bound SQL before LIMIT. Newest sequence first. nextCursor is the last returned sequence only when another matching row exists, otherwise null. Pass it as before and retain the same contract/outcome selection. Restart without before when changing filters. Cursors are positive sequence boundaries, not signed tokens or filter-bound snapshots: the server accepts a cursor from another filter; clients must keep scope consistent. Newer inserts do not shift older pages. Stats always describe the entire workspace, ignoring filters/cursor/limit. Repeated known history parameters (limit, before, contract, outcome) are rejected with 400 even if values match. Unknown parameter names are currently ignored; this is not authorization or tenant isolation.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "Canonical decimal string 1\u2013100; no sign, whitespace, exponent or leading zero."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "description": "Exclusive sequence boundary; canonical positive integer, defaults to Number.MAX_SAFE_INTEGER. Use nextCursor with unchanged filters."
+          },
+          {
+            "name": "contract",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "orders-v1",
+                "inventory-v1"
+              ]
+            },
+            "description": "Optional registered contract."
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "passed",
+                "blocked"
+              ]
+            },
+            "description": "Optional passed or blocked result."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching page and independent global totals.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown contract/outcome, noncanonical/out-of-range cursor or limit, or repeated known history parameter.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Generic safe internal error. If a write outcome is uncertain, retry the original exact payload and idempotency key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs/{id}": {
+      "get": {
+        "operationId": "getRun",
+        "summary": "Read a saved report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "description": "Use the UUID returned on creation. Syntactically matched missing IDs return JSON 404."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved full report; raw CSV and replay key are not returned.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No report with that ID (or unsupported endpoint/method).",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Generic safe internal error. If a write outcome is uncertain, retry the original exact payload and idempotency key.",
+            "headers": {
+              "x-request-id": {
+                "description": "Fresh server-generated UUID for this attempt, including errors and replays. Inbound x-request-id is ignored. A stable run ID identifies saved data; this ID identifies a request, not a replay key.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "contract": {
+            "type": "string",
+            "enum": [
+              "orders-v1",
+              "inventory-v1"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "contract"
+        ]
+      },
+      "Contract": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "orders-v1",
+              "inventory-v1"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "fieldRules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "maxRows": {
+            "const": 1000
+          },
+          "maxBytes": {
+            "const": 120000
+          }
+        },
+        "required": [
+          "version",
+          "name",
+          "fields",
+          "fieldRules",
+          "maxRows",
+          "maxBytes"
+        ]
+      },
+      "ContractDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Contract"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sample": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sample"
+            ]
+          }
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "defaultContract": {
+            "type": "string",
+            "enum": [
+              "orders-v1",
+              "inventory-v1"
+            ]
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contract"
+            }
+          }
+        },
+        "required": [
+          "defaultContract",
+          "contracts"
+        ]
+      },
+      "CreateRun": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "description": "Nonempty strict CSV; at most 120,000 UTF-8 bytes, 1,000 data records and 4,096 characters per field. Headers normalized for case/whitespace, order may vary, exactly the selected contract fields. Bad syntax/headers produce 422 without saving. Row-level violations produce a saved blocked report (201)."
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^\\u0000-\\u001f]*$",
+            "description": "Must contain a non-whitespace character. Saved trimmed, but the exact untrimmed value participates in replay fingerprint."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{8,80}$",
+            "description": "Reused only for the same exact CSV, filename and resolved contract. Not returned in reports."
+          },
+          "contract": {
+            "type": "string",
+            "enum": [
+              "orders-v1",
+              "inventory-v1"
+            ],
+            "default": "orders-v1"
+          }
+        },
+        "required": [
+          "csv",
+          "filename",
+          "idempotencyKey"
+        ]
+      },
+      "RunSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalRecords": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalidRecords": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issueCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "blocked"
+            ]
+          },
+          "contract": {
+            "type": "string",
+            "enum": [
+              "orders-v1",
+              "inventory-v1"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "createdAt",
+          "totalRecords",
+          "invalidRecords",
+          "issueCount",
+          "score",
+          "outcome",
+          "contract",
+          "sequence"
+        ]
+      },
+      "Run": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RunSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "validRecords": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "count"
+                  ]
+                }
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "record": {
+                      "type": "integer",
+                      "minimum": 2
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "rule": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "record",
+                    "field",
+                    "rule",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "validRecords",
+              "rules",
+              "issues"
+            ]
+          }
+        ]
+      },
+      "CreatedRun": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "replayed": {
+            "const": false
+          }
+        },
+        "required": [
+          "run",
+          "replayed"
+        ]
+      },
+      "ReplayedRun": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "replayed": {
+            "const": true
+          }
+        },
+        "required": [
+          "run",
+          "replayed"
+        ]
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "invalidRecords": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passedRuns": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "runs",
+              "records",
+              "invalidRecords",
+              "passedRuns"
+            ]
+          }
+        },
+        "required": [
+          "runs",
+          "nextCursor",
+          "stats"
+        ]
+      }
+    }
+  }
+}

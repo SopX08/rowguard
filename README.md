@@ -131,3 +131,7 @@ API responses carry a fresh `x-request-id`, and failed dashboard requests show t
 ## Filtered run history
 
 Use the history contract/result controls or `GET /api/runs?contract=inventory-v1&outcome=blocked` to investigate matching saved runs. Cursor pagination happens after filtering; workspace totals stay global. See [history filters and learning exercises](docs/history-filters.md).
+
+## Executable API contract
+
+The [OpenAPI 3.1 JSON description](docs/openapi.json) documents existing endpoints, request references, replay semantics and history filters. It is a repository artifact, not a new hosted route. Run `npm run contract:examples` to exercise 38 real local HTTP scenarios in a fresh temporary synthetic database. Development-only established schema validation also runs in CI; the application still has no runtime dependencies. See [setup, examples, evidence and learning exercises](docs/api-contract.md).
