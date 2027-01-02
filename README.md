@@ -135,3 +135,7 @@ Use the history contract/result controls or `GET /api/runs?contract=inventory-v1
 ## Executable API contract
 
 The [OpenAPI 3.1 JSON description](docs/openapi.json) documents existing endpoints, request references, replay semantics and history filters. It is a repository artifact, not a new hosted route. Run `npm run contract:examples` to exercise 38 real local HTTP scenarios in a fresh temporary synthetic database. Development-only established schema validation also runs in CI; the application still has no runtime dependencies. See [setup, examples, evidence and learning exercises](docs/api-contract.md).
+
+## Predictable saved-report navigation
+
+Saved-report selection now uses cancellation plus a generation guard so an older response/error cannot replace a newer selection or new validation result. Loading is explicit and downloads stay disabled until the latest selection settles. See [regression tests, local browser evidence, limitations and learning exercise](docs/report-selection.md). The private deployment remains unchanged.

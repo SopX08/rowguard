@@ -13,7 +13,7 @@
     "test": "node --test test/*.test.mjs",
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate-artifact.mjs",
-    "check": "node --check src/observe.mjs && node --check src/body.mjs && node --check src/sqlite.mjs && node --check src/server.mjs && node --check src/api.mjs && node --check src/quality.mjs && node --check public/app.js && node --check scripts/benchmark.mjs && node --check scripts/benchmark-report.mjs && node --check scripts/retention-preview.mjs && node --check scripts/api-contract-examples.mjs",
+    "check": "node --check src/observe.mjs && node --check src/body.mjs && node --check src/sqlite.mjs && node --check src/server.mjs && node --check src/api.mjs && node --check src/quality.mjs && node --check public/app.js && node --check scripts/benchmark.mjs && node --check scripts/benchmark-report.mjs && node --check scripts/retention-preview.mjs && node --check scripts/api-contract-examples.mjs && node --check public/report-selection.js",
     "bench": "node scripts/benchmark.mjs",
     "retention:preview": "node scripts/retention-preview.mjs",
     "contract:examples": "node scripts/api-contract-examples.mjs",

@@ -4,7 +4,7 @@ import {api} from './api.mjs';
 import {observeAPI} from './observe.mjs';
 import {openDatabase} from './sqlite.mjs';
 const db=openDatabase(process.env.DATA_FILE||'.data/rowguard.sqlite');
-const files={'/':['index.html','text/html;charset=utf-8'],'/app.js':['app.js','text/javascript;charset=utf-8'],'/style.css':['style.css','text/css;charset=utf-8']};
+const files={'/':['index.html','text/html;charset=utf-8'],'/app.js':['app.js','text/javascript;charset=utf-8'],'/report-selection.js':['report-selection.js','text/javascript;charset=utf-8'],'/style.css':['style.css','text/css;charset=utf-8']};
 const arg=name=>{const i=process.argv.indexOf(name);return i<0?undefined:process.argv[i+1];};
 const port=Number(arg('--port')??process.env.PORT??4173),host=arg('--host')??process.env.HOST??'127.0.0.1';
 if(!Number.isInteger(port)||port<0||port>65535)throw new Error('PORT must be an integer between 0 and 65535');
